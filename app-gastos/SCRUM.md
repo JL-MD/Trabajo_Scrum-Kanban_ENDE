@@ -38,34 +38,27 @@ Es el archivo **`kanban.html`** (nuestro HTML propio). Tiene las columnas **POR 
 - ⚠️ **Máximo 1 tarea en HACIENDO por persona.** El tablero no deja meter una segunda.
 - El tablero se guarda en el navegador. Para compartirlo, cada uno pulsa **Exportar** y se sube el archivo `tablero.json` a Git. El resto del equipo lo carga con **Importar**.
 
-### Paso 4 · Repositorio Git 🟡
+### Paso 4 · Repositorio Git ✅
 
-Git ya está instalado y el repositorio local está creado, con el primer commit `v0.5`. Falta subirlo a GitHub (ver abajo).
-En otro ordenador, Git se instala así:
+Repositorio: **https://github.com/JL-MD/Trabajo_Scrum-Kanban_ENDE** (rama `main`). Lo creó José Luis y los demás somos colaboradores.
+La app está en la carpeta `app-gastos/` del repositorio.
+
+**Primera vez en cada ordenador:**
 
 ```powershell
 winget install --id Git.Git -e
 ```
-
-Después, cierra y vuelve a abrir la terminal y, dentro de la carpeta del proyecto:
-
 ```powershell
-git init
-git add .
-git commit -m "v0.5: app de gastos con mini gestor + tablero kanban + SCRUM"
+git clone https://github.com/JL-MD/Trabajo_Scrum-Kanban_ENDE.git
 ```
 
-Para subirlo a GitHub, crea un repositorio vacío en github.com (por ejemplo `app-gastos`) y ejecuta:
+**Antes de empezar cada clase**, para traer lo que han subido los demás:
 
 ```powershell
-git remote add origin https://github.com/USUARIO/app-gastos.git
-git branch -M main
-git push -u origin main
+git pull
 ```
 
-Los compañeros lo descargan con `git clone` y, antes de empezar cada clase, ejecutan `git pull`.
-
-✅ **Resultado esperado:** carpeta conectada con Git.
+✅ **Resultado:** carpeta conectada con Git y subida a GitHub.
 
 ---
 
