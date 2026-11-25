@@ -1,0 +1,100 @@
+[
+  {
+    "t": "Repartir roles (PO, SM, Devs)",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "Paso 1",
+    "id": "c0"
+  },
+  {
+    "t": "Brainstorming: 5 historias de usuario",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "Paso 2",
+    "id": "c1"
+  },
+  {
+    "t": "Crear el tablero Kanban",
+    "who": "José Luis",
+    "col": "done",
+    "v": "Paso 3",
+    "id": "c2"
+  },
+  {
+    "t": "Subir Excel/CSV y listar movimientos",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v0.1",
+    "id": "c3"
+  },
+  {
+    "t": "Sumar gastos, ingresos y balance",
+    "who": "Darío",
+    "col": "done",
+    "v": "v0.2",
+    "id": "c4"
+  },
+  {
+    "t": "Clasificar gastos por categorías con barras",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v0.3",
+    "id": "c5"
+  },
+  {
+    "t": "Cambiar categoría a mano + localStorage + filtro por mes",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v0.4",
+    "id": "c6"
+  },
+  {
+    "t": "Mini gestor: consejos de ahorro y regla 50/30/20",
+    "who": "Darío",
+    "col": "done",
+    "v": "v0.5",
+    "id": "c7"
+  },
+  {
+    "t": "Instalar Git, crear repo en GitHub y primer push",
+    "who": "Darío",
+    "col": "doing",
+    "v": "Paso 4",
+    "id": "c8"
+  },
+  {
+    "t": "Gráfico de quesito (donut) por categorías",
+    "who": "Sin asignar",
+    "col": "todo",
+    "v": "v0.6",
+    "id": "c9"
+  },
+  {
+    "t": "Gráfico de evolución mes a mes",
+    "who": "Sin asignar",
+    "col": "todo",
+    "v": "v0.7",
+    "id": "c10"
+  },
+  {
+    "t": "Añadir palabras clave propias a cada categoría",
+    "who": "Sin asignar",
+    "col": "todo",
+    "v": "v0.8",
+    "id": "c11"
+  },
+  {
+    "t": "Exportar el resumen a PDF / imprimir",
+    "who": "Sin asignar",
+    "col": "todo",
+    "v": "v0.9",
+    "id": "c12"
+  },
+  {
+    "t": "Modo oscuro y repaso de colores",
+    "who": "Sin asignar",
+    "col": "todo",
+    "v": "v1.0",
+    "id": "c13"
+  }
+]

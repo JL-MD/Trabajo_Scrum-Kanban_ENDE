@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿En qué me gasto el dinero?</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#6b7385;--line:#e4e7ec;--red:#d64545;--green:#2e9e5b;--accent:#3b6fe0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  p.sub{color:var(--muted);margin:0 0 20px}
+  .drop{border:2px dashed #b8c0d0;border-radius:14px;background:var(--card);padding:36px;text-align:center;cursor:pointer;transition:.15s}
+  .drop.over{border-color:var(--accent);background:#eef3ff}
+  .drop strong{display:block;font-size:17px;margin-bottom:6px}
+  .drop span{color:var(--muted);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .kpi .v{font-size:24px;font-weight:650;margin-top:4px}
+  .neg{color:var(--red)} .pos{color:var(--green)}
+  .map{display:flex;flex-wrap:wrap;gap:12px;align-items:end;font-size:13px}
+  .map label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+  select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+  .cat{display:grid;grid-template-columns:170px 1fr 110px 50px;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer}
+  .cat:hover,.cat.sel{background:#f0f3f9}
+  .bar{height:14px;background:#eef0f4;border-radius:7px;overflow:hidden}
+  .bar>div{height:100%;border-radius:7px}
+  .cat .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .cat .pct{text-align:right;color:var(--muted);font-size:13px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td select{padding:3px 6px;font-size:13px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .row h2{margin:0}
+  .hidden{display:none}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .err{color:var(--red);margin-top:12px}
+  button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  button:hover{background:#f0f3f9}
+  .goal{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .goal input{width:90px}
+  .tip{display:flex;gap:12px;padding:12px 14px;border-radius:10px;margin-top:10px;border-left:4px solid;font-size:14px;line-height:1.45}
+  .tip .ic{font-size:20px;line-height:1}
+  .tip b{display:block;margin-bottom:2px}
+  .tip.mal{background:#fdf0f0;border-color:var(--red)}
+  .tip.aviso{background:#fdf7e8;border-color:#d6a52e}
+  .tip.bien{background:#eef8f2;border-color:var(--green)}
+  .tip.info{background:#eef3ff;border-color:var(--accent)}
+  .split{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:4px 0 6px;font-size:12px;color:#fff;font-weight:600}
+  .split div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  @media (max-width:600px){.cat{grid-template-columns:110px 1fr 90px}.cat .pct{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>¿En qué me gasto el dinero?</h1>
+  <p class="sub">Sube el Excel (o CSV) de movimientos de tu banco. Todo se procesa en tu navegador: el archivo no se envía a ningún sitio.</p>
+
+  <div class="drop" id="drop">
+    <strong>Arrastra aquí tu Excel o haz clic para elegirlo</strong>
+    <span>.xlsx, .xls o .csv</span>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div id="results" class="hidden">
+    <div class="card">
+      <h2>Columnas detectadas <span style="font-weight:400;color:var(--muted);font-size:13px">(cámbialas si algo no cuadra)</span></h2>
+      <div class="map">
+        <label>Fecha<select id="mFecha"></select></label>
+        <label>Concepto<select id="mConcepto"></select></label>
+        <label>Importe<select id="mImporte"></select></label>
+        <label>Cargo (si va aparte)<select id="mCargo"></select></label>
+        <label>Abono (si va aparte)<select id="mAbono"></select></label>
+        <label>Mes<select id="fMes"></select></label>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="l">Gastos</div><div class="v neg" id="kGastos">–</div></div>
+      <div class="kpi"><div class="l">Ingresos</div><div class="v pos" id="kIngresos">–</div></div>
+      <div class="kpi"><div class="l">Balance</div><div class="v" id="kBalance">–</div></div>
+      <div class="kpi"><div class="l">Movimientos</div><div class="v" id="kNum">–</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h2>🧑‍💼 Tu mini gestor</h2>
+        <label class="goal">Objetivo de ahorro al mes
+          <input id="objetivo" type="number" min="0" step="10" placeholder="ej. 300"> €
+        </label>
+      </div>
+      <div id="regla"></div>
+      <div id="consejos"></div>
+      <div class="note">Consejos orientativos calculados a partir de tus movimientos. No son asesoramiento financiero profesional.</div>
+    </div>
+
+    <div class="card">
+      <h2>Gastos por categoría</h2>
+      <div id="cats"></div>
+      <div class="note">Haz clic en una categoría para ver sus movimientos.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h2 id="listTitle">Todos los gastos</h2>
+        <div style="display:flex;gap:8px">
+          <input id="search" placeholder="Buscar concepto…">
+          <button id="showAll">Ver todos</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th style="text-align:right">Importe</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      </div>
+      <div class="note">Si cambias la categoría de un movimiento, se recordará para todos los movimientos con ese mismo concepto (se guarda en este navegador).</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- Categorías y palabras clave ----------
+const CATEGORIAS = {
+  "Supermercado":        ["mercadona","carrefour","lidl","aldi","dia","eroski","alcampo","consum","hipercor","supermercado","supermerc","ahorramas","bonpreu","froiz","gadis","caprabo","condis","simply","spar","covirán","coviran","el corte ingles super","fruteria","carniceria","panaderia","alimentacion"],
+  "Restaurantes y comida fuera": ["restaurante","rest","bar","cafe","cafeteria","glovo","just eat","justeat","uber eats","ubereats","deliveroo","mcdonald","mcdonalds","burger king","telepizza","domino","kfc","starbucks","100 montaditos","foster","vips","goiko","tapas","pizzeria","kebab","sushi","cerveceria","taberna"],
+  "Ocio":                ["netflix","spotify","hbo","max","disney","prime video","amazon prime","dazn","cine","cinesa","yelmo","kinepolis","steam","playstation","xbox","nintendo","ticketmaster","entradas","teatro","concierto","discoteca","pub","bowling","twitch","youtube","apple.com/bill","google play"],
+  "Deporte":             ["gimnasio","gym","basic fit","basic-fit","mcfit","altafit","dreamfit","synergym","decathlon","padel","piscina"],
+  "Transporte":          ["gasolinera","gasolina","repsol","cepsa","bp","shell","galp","petronor","ballenoil","plenoil","renfe","uber","cabify","bolt","freenow","metro","emt","tmb","bus","parking","aparcamiento","peaje","autopista","taxi","alsa","blablacar","itv","taller"],
+  "Hogar y facturas":    ["endesa","iberdrola","naturgy","totalenergies","holaluz","repsol luz","agua","canal de isabel","aguas","alquiler","comunidad","movistar","vodafone","orange","digi","jazztel","masmovil","yoigo","pepephone","lowi","simyo","o2","seguro","mapfre","mutua","axa","allianz","linea directa","ibi","hipoteca","prestamo"],
+  "Compras":             ["amazon","amzn","zara","bershka","pull&bear","stradivarius","primark","h&m","mango","el corte ingles","aliexpress","shein","temu","mediamarkt","media markt","ikea","leroy merlin","pccomponentes","fnac","action","tiger","normal","sprinter","jd sports","nike","adidas","paypal"],
+  "Salud y cuidado":     ["farmacia","clinica","dentista","dental","hospital","optica","medico","fisio","sanitas","adeslas","dkv","peluqueria","barberia","druni","primor","sephora"],
+  "Viajes":              ["ryanair","vueling","iberia","air europa","easyjet","booking","airbnb","hotel","expedia","edreams","hostal","rumbo"],
+  "Efectivo":            ["cajero","reintegro","retirada efectivo","disposicion efectivo","retirada"],
+  "Bizum y transferencias": ["bizum","transferencia","traspaso","trf"],
+  "Comisiones e impuestos": ["comision","cuota tarjeta","mantenimiento","descubierto","hacienda","aeat","impuesto","tasa","dgt","multa"],
+  "Educación":           ["colegio","universidad","academia","matricula","libreria","udemy","coursera","guarderia"],
+};
+const OTROS = "Otros";
+const COLORES = ["#3b6fe0","#e0793b","#2e9e5b","#c2416b","#8a5cd6","#d6a52e","#2aa3b8","#7b8a3a","#d65c5c","#5c6fd6","#9c6b4a","#4a9c8a","#b85cb0","#8a8f9c"];
+const NOMBRES = [...Object.keys(CATEGORIAS), OTROS];
+const color = c => COLORES[NOMBRES.indexOf(c) % COLORES.length];
+
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+
+// Regex por categoría con límites de palabra (evita que "dia" encaje en "media")
+const REGLAS = Object.entries(CATEGORIAS).map(([cat, kws]) => ({
+  cat, re: new RegExp("(^|[^a-z0-9])(" + kws.map(k => reEsc(norm(k))).join("|") + ")($|[^a-z0-9])")
+}));
+// El orden importa: categorías más específicas antes que genéricas
+const ORDEN = ["Supermercado","Bizum y transferencias","Efectivo","Comisiones e impuestos","Hogar y facturas","Viajes","Transporte","Restaurantes y comida fuera","Ocio","Deporte","Salud y cuidado","Educación","Compras"];
+REGLAS.sort((a,b) => ORDEN.indexOf(a.cat) - ORDEN.indexOf(b.cat));
+
+const MANUAL_KEY = "gastos_categorias_manual";
+let manual = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}");
+
+function categorizar(concepto){
+  const n = norm(concepto);
+  if (manual[n]) return manual[n];
+  for (const r of REGLAS) if (r.re.test(n)) return r.cat;
+  return OTROS;
+}
+
+// ---------- Utilidades de parseo ----------
+function parseImporte(v){
+  if (typeof v === "number") return v;
+  if (v == null) return NaN;
+  let s = String(v).replace(/[€$\s]/g,"").replace(/EUR/i,"");
+  if (!s) return NaN;
+  const neg = /^\(.*\)$/.test(s) || /-$/.test(s);
+  s = s.replace(/[()]/g,"").replace(/-$/,"");
+  if (s.includes(",") && s.includes(".")) {
+    // el separador decimal es el último que aparece
+    if (s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g,"").replace(",",".");
+    else s = s.replace(/,/g,"");
+  } else if (s.includes(",")) {
+    s = s.replace(/\./g,"").replace(",",".");
+  }
+  const n = parseFloat(s);
+  return neg ? -Math.abs(n) : n;
+}
+function parseFecha(v){
+  if (v instanceof Date && !isNaN(v)) return v;
+  if (typeof v === "number" && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 864e5));
+  const s = String(v ?? "").trim();
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if (m) { let y = +m[3]; if (y < 100) y += 2000; return new Date(y, m[2]-1, +m[1]); }
+  m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if (m) return new Date(+m[1], m[2]-1, +m[3]);
+  return null;
+}
+const fmtEur = n => n.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+const fmtFecha = d => d ? d.toLocaleDateString("es-ES") : "";
+const claveMes = d => d ? d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") : "";
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+// ---------- Estado ----------
+let filas = [], cabecera = [], movs = [], filtroCat = null;
+const $ = id => document.getElementById(id);
+
+// ---------- Carga del archivo ----------
+const drop = $("drop"), fileInput = $("file");
+drop.onclick = () => fileInput.click();
+fileInput.onchange = e => e.target.files[0] && leerArchivo(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && leerArchivo(e.dataTransfer.files[0]); };
+
+async function leerArchivo(file){
+  $("err").textContent = "";
+  try {
+    const buf = await file.arrayBuffer();
+    let wb;
+    if (/\.(csv|txt)$/i.test(file.name)) {
+      // CSV: leer como texto sin convertir números (si no, "-54,32" se lee como -5432)
+      let text;
+      try { text = new TextDecoder("utf-8", {fatal:true}).decode(buf); }
+      catch { text = new TextDecoder("windows-1252").decode(buf); }
+      wb = XLSX.read(text, {type:"string", raw:true});
+    } else {
+      wb = XLSX.read(buf, {type:"array", cellDates:true});
+    }
+    // Elegir la hoja con más filas
+    let mejor = null;
+    for (const name of wb.SheetNames) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, raw:true, defval:""});
+      if (!mejor || rows.length > mejor.length) mejor = rows;
+    }
+    prepararTabla(mejor || []);
+  } catch (e) {
+    console.error(e);
+    $("err").textContent = "No he podido leer el archivo: " + e.message;
+  }
+}
+
+function prepararTabla(rows){
+  // Buscar la fila de cabecera (los bancos suelen poner filas de info antes)
+  let hIdx = -1, best = 0;
+  for (let i = 0; i < Math.min(rows.length, 40); i++) {
+    const t = rows[i].map(norm).join(" | ");
+    let score = 0;
+    if (/fecha/.test(t)) score++;
+    if (/concepto|descripcion|movimiento|detalle/.test(t)) score++;
+    if (/importe|cantidad|cargo|abono|debe|haber/.test(t)) score++;
+    if (score > best) { best = score; hIdx = i; }
+  }
+  if (hIdx < 0) hIdx = 0;
+  cabecera = rows[hIdx].map((c,i) => String(c).trim() || "Columna " + (i+1));
+  filas = rows.slice(hIdx + 1).filter(r => r.some(c => String(c).trim() !== ""));
+  if (!filas.length) { $("err").textContent = "No he encontrado movimientos en el archivo."; return; }
+
+  const H = cabecera.map(norm);
+  const find = (re, excl) => H.findIndex(h => re.test(h) && !(excl && excl.test(h)));
+  let iFecha = find(/^f\.? ?(valor|operacion)|fecha( operacion| valor)?/);
+  const iFechaOp = find(/fecha.*operacion|f\.? ?operacion/);
+  if (iFechaOp >= 0) iFecha = iFechaOp;
+  let iConc = find(/concepto|descripcion|detalle|movimiento/, /fecha/);
+  let iImp = find(/importe|cantidad|monto/, /saldo/);
+  const iCargo = find(/^(cargo|cargos|debe|gasto)/);
+  const iAbono = find(/^(abono|abonos|haber|ingreso)/);
+
+  // Si no se detecta el concepto, usar la columna de texto más larga
+  if (iConc < 0) {
+    let max = -1;
+    cabecera.forEach((_, j) => {
+      const len = filas.slice(0,30).reduce((a,r) => a + (typeof r[j] === "string" ? r[j].length : 0), 0);
+      if (len > max) { max = len; iConc = j; }
+    });
+  }
+
+  rellenarSelect("mFecha", iFecha);
+  rellenarSelect("mConcepto", iConc);
+  rellenarSelect("mImporte", iImp, true);
+  rellenarSelect("mCargo", iImp >= 0 ? -1 : iCargo, true);
+  rellenarSelect("mAbono", iImp >= 0 ? -1 : iAbono, true);
+  $("results").classList.remove("hidden");
+  construirMovs();
+}
+
+function rellenarSelect(id, sel, conNinguna){
+  const s = $(id);
+  s.innerHTML = (conNinguna ? `<option value="-1">— ninguna —</option>` : "") +
+    cabecera.map((c,i) => `<option value="${i}">${esc(c)}</option>`).join("");
+  s.value = String(sel >= 0 ? sel : (conNinguna ? -1 : 0));
+  s.onchange = construirMovs;
+}
+
+function construirMovs(){
+  const iF = +$("mFecha").value, iC = +$("mConcepto").value, iI = +$("mImporte").value,
+        iCa = +$("mCargo").value, iAb = +$("mAbono").value;
+  movs = [];
+  for (const r of filas) {
+    let imp;
+    if (iI >= 0) imp = parseImporte(r[iI]);
+    else {
+      const c = parseImporte(r[iCa]), a = parseImporte(r[iAb]);
+      imp = (isNaN(a) ? 0 : Math.abs(a)) - (isNaN(c) ? 0 : Math.abs(c));
+      if (isNaN(c) && isNaN(a)) imp = NaN;
+    }
+    if (isNaN(imp) || imp === 0) continue;
+    const concepto = String(r[iC] ?? "").trim();
+    const fecha = parseFecha(r[iF]);
+    movs.push({ fecha, concepto, importe: imp, cat: imp < 0 ? categorizar(concepto) : "Ingreso" });
+  }
+  // Selector de mes
+  const meses = [...new Set(movs.map(m => claveMes(m.fecha)).filter(Boolean))].sort().reverse();
+  const fm = $("fMes"), prev = fm.value;
+  fm.innerHTML = `<option value="">Todos</option>` + meses.map(k => {
+    const [y,m] = k.split("-"); return `<option value="${k}">${MESES[m-1]} ${y}</option>`;
+  }).join("");
+  if (meses.includes(prev)) fm.value = prev;
+  fm.onchange = pintar;
+  if (!movs.length) $("err").textContent = "No he podido leer importes. Revisa qué columna es el Importe.";
+  pintar();
+}
+
+// ---------- Pintado ----------
+function movsFiltrados(){
+  const mes = $("fMes").value;
+  return mes ? movs.filter(m => claveMes(m.fecha) === mes) : movs;
+}
+
+function pintar(){
+  const ms = movsFiltrados();
+  const gastos = ms.filter(m => m.importe < 0);
+  const totalG = gastos.reduce((a,m) => a - m.importe, 0);
+  const totalI = ms.filter(m => m.importe > 0).reduce((a,m) => a + m.importe, 0);
+  $("kGastos").textContent = fmtEur(totalG);
+  $("kIngresos").textContent = fmtEur(totalI);
+  const bal = totalI - totalG;
+  $("kBalance").textContent = fmtEur(bal);
+  $("kBalance").className = "v " + (bal >= 0 ? "pos" : "neg");
+  $("kNum").textContent = ms.length;
+
+  const porCat = {};
+  for (const m of gastos) porCat[m.cat] = (porCat[m.cat] || 0) - m.importe;
+  const orden = Object.entries(porCat).sort((a,b) => b[1] - a[1]);
+  const max = orden.length ? orden[0][1] : 1;
+  $("cats").innerHTML = orden.map(([c,v]) => `
+    <div class="cat ${filtroCat===c?"sel":""}" data-cat="${esc(c)}">
+      <div><span class="dot" style="background:${color(c)}"></span>${esc(c)}</div>
+      <div class="bar"><div style="width:${(v/max*100).toFixed(1)}%;background:${color(c)}"></div></div>
+      <div class="amt">${fmtEur(v)}</div>
+      <div class="pct">${(v/totalG*100).toFixed(0)}%</div>
+    </div>`).join("") || `<div class="note">No hay gastos en este periodo.</div>`;
+  document.querySelectorAll(".cat").forEach(el => el.onclick = () => {
+    filtroCat = filtroCat === el.dataset.cat ? null : el.dataset.cat; pintar();
+  });
+  pintarTabla(gastos);
+  pintarGestor(ms, gastos, totalI, totalG, porCat);
+}
+
+// ---------- Mini gestor ----------
+const NECESIDADES = ["Supermercado","Hogar y facturas","Transporte","Salud y cuidado","Educación","Comisiones e impuestos"];
+const DESEOS = ["Restaurantes y comida fuera","Ocio","Compras","Viajes","Deporte"];
+const SUSCRIPCIONES = /(netflix|spotify|hbo|max|disney|prime|dazn|youtube|apple\.com|icloud|google (one|play)|xbox|playstation|nintendo|twitch|gimnasio|gym|basic.?fit|mcfit|altafit|synergym|dreamfit|chatgpt|openai|adobe|microsoft|filmin|movistar\+|audible|kindle)/;
+const OBJ_KEY = "gastos_objetivo_ahorro";
+
+function pintarGestor(ms, gastos, totalI, totalG, porCat){
+  const nMeses = Math.max(1, new Set(ms.map(m => claveMes(m.fecha)).filter(Boolean)).size);
+  const pm = v => v / nMeses;                        // a importe mensual
+  const sufijo = nMeses > 1 ? " al mes de media" : " este mes";
+  const ahorro = totalI - totalG;
+  const tasa = totalI > 0 ? ahorro / totalI : null;
+  const cat = c => porCat[c] || 0;
+  const tips = [];
+  const add = (tipo, ic, titulo, texto) => tips.push({tipo, ic, titulo, texto});
+
+  // 1. Tasa de ahorro
+  if (totalI === 0) {
+    add("info","ℹ️","No veo ingresos en este periodo","Sin ingresos no puedo calcular cuánto ahorras. Si cobras en otra cuenta, súbela también para tener la foto completa.");
+  } else if (ahorro < 0) {
+    add("mal","🚨","Estás gastando más de lo que ingresas",`Has gastado ${fmtEur(-ahorro)} más de lo que ha entrado. Deberías recortar gastos cuanto antes para no tirar de ahorros o de crédito.`);
+  } else if (tasa < 0.10) {
+    add("aviso","⚠️",`Solo ahorras el ${(tasa*100).toFixed(0)}% de lo que ingresas`,`Deberías intentar ahorrar al menos un 10–20%. Para llegar al 20% necesitarías guardar ${fmtEur(pm(totalI*0.2 - ahorro))} más${sufijo}.`);
+  } else if (tasa < 0.20) {
+    add("info","👍",`Ahorras el ${(tasa*100).toFixed(0)}% de tus ingresos`,`Vas bien. Si llegas al 20% (${fmtEur(pm(totalI*0.2))}${sufijo}) tendrás un colchón más sólido.`);
+  } else {
+    add("bien","🎉",`¡Muy bien! Ahorras el ${(tasa*100).toFixed(0)}% de tus ingresos`,`Estás guardando ${fmtEur(pm(ahorro))}${sufijo}. Sigue así.`);
+  }
+
+  // 2. Objetivo de ahorro personal
+  const objetivo = parseFloat($("objetivo").value);
+  if (objetivo > 0 && totalI > 0) {
+    const real = pm(ahorro);
+    if (real >= objetivo) add("bien","🎯","Objetivo de ahorro cumplido",`Querías ahorrar ${fmtEur(objetivo)} al mes y estás ahorrando ${fmtEur(real)}.`);
+    else {
+      const falta = objetivo - real;
+      const ocio = pm(cat("Restaurantes y comida fuera") + cat("Ocio") + cat("Compras"));
+      add("aviso","🎯",`Te faltan ${fmtEur(falta)} al mes para tu objetivo`,
+        ocio > 0 ? `Recortando un ${Math.min(100, falta/ocio*100).toFixed(0)}% en restaurantes, ocio y compras (${fmtEur(ocio)}/mes) lo conseguirías.` : `Revisa tus gastos fijos para encontrar ese margen.`);
+    }
+  }
+
+  // 3. Restaurantes vs supermercado
+  const rest = cat("Restaurantes y comida fuera"), super_ = cat("Supermercado");
+  if (rest > 0 && rest > super_) {
+    add("aviso","🍔","Gastas más comiendo fuera que en el súper",`${fmtEur(pm(rest))} en restaurantes y delivery frente a ${fmtEur(pm(super_))} en supermercado${sufijo}. Cocinar un par de veces más a la semana podría ahorrarte ${fmtEur(pm(rest)*0.3)} al mes.`);
+  } else if (totalG > 0 && rest / totalG > 0.15) {
+    add("aviso","🍔","Comer fuera pesa mucho en tus gastos",`Es el ${(rest/totalG*100).toFixed(0)}% de todo lo que gastas. Reducirlo a la mitad serían ${fmtEur(pm(rest)/2)} más al mes.`);
+  }
+
+  // 4. Suscripciones
+  const subs = {};
+  for (const m of gastos) {
+    const n = norm(m.concepto);
+    if (SUSCRIPCIONES.test(n)) subs[n] = (subs[n] || 0) - m.importe;
+  }
+  const subsTotal = Object.values(subs).reduce((a,b) => a+b, 0);
+  if (subsTotal > 0) {
+    const nombres = Object.keys(subs).slice(0,5).map(s => s.split(" ").slice(0,2).join(" ")).join(", ");
+    add("info","📺",`Pagas ${fmtEur(pm(subsTotal))} al mes en suscripciones`,`(${nombres}). Son ${fmtEur(pm(subsTotal)*12)} al año: revisa si las usas todas.`);
+  }
+
+  // 5. Gastos hormiga (pequeños y frecuentes)
+  const peques = gastos.filter(m => -m.importe <= 6 && m.cat !== "Comisiones e impuestos");
+  const pequesTotal = peques.reduce((a,m) => a - m.importe, 0);
+  if (peques.length >= 8 && pequesTotal > 30) {
+    add("aviso","🐜","Cuidado con los gastos hormiga",`${peques.length} compras de menos de 6 € que suman ${fmtEur(pequesTotal)}. Por separado parecen poco, pero juntas se notan.`);
+  }
+
+  // 6. Comisiones
+  const com = gastos.filter(m => /comision|descubierto|mantenimiento|cuota tarjeta/.test(norm(m.concepto)));
+  const comTotal = com.reduce((a,m) => a - m.importe, 0);
+  if (comTotal > 0) {
+    add("mal","🏦",`Has pagado ${fmtEur(comTotal)} en comisiones bancarias`,`Pregunta a tu banco si puedes evitarlas (domiciliar nómina, recibos…) o mira cuentas sin comisiones.`);
+  }
+
+  // 7. Efectivo
+  const ef = cat("Efectivo");
+  if (totalG > 0 && ef / totalG > 0.15) {
+    add("info","💵","Sacas bastante efectivo",`${fmtEur(pm(ef))}${sufijo}. El efectivo no se ve aquí en qué se gasta; pagar con tarjeta te ayudaría a controlarlo mejor.`);
+  }
+
+  // 8. Sin clasificar
+  const otros = cat(OTROS);
+  if (totalG > 0 && otros / totalG > 0.25) {
+    add("info","🏷️",`El ${(otros/totalG*100).toFixed(0)}% de tus gastos está en "Otros"`,`Clasifícalos en la tabla de abajo y los consejos serán más precisos.`);
+  }
+
+  // 9. Comparación con el mes anterior
+  const mes = $("fMes").value;
+  if (mes) {
+    const meses = [...new Set(movs.map(m => claveMes(m.fecha)).filter(Boolean))].sort();
+    const prev = meses[meses.indexOf(mes) - 1];
+    if (prev) {
+      const antes = {};
+      movs.filter(m => m.importe < 0 && claveMes(m.fecha) === prev).forEach(m => antes[m.cat] = (antes[m.cat]||0) - m.importe);
+      const subidas = Object.entries(porCat)
+        .filter(([c,v]) => antes[c] > 20 && v > antes[c]*1.3 && v - antes[c] > 20)
+        .sort((a,b) => (b[1]-antes[b[0]]) - (a[1]-antes[a[0]]));
+      if (subidas.length) {
+        const [c,v] = subidas[0];
+        add("aviso","📈",`"${c}" ha subido un ${((v/antes[c]-1)*100).toFixed(0)}% respecto al mes anterior`,`De ${fmtEur(antes[c])} a ${fmtEur(v)}.`);
+      }
+      const totAntes = Object.values(antes).reduce((a,b)=>a+b,0);
+      if (totAntes > 0 && totalG < totAntes*0.9) add("bien","📉","Has gastado menos que el mes anterior",`${fmtEur(totAntes - totalG)} menos. ¡Bien hecho!`);
+    }
+  }
+
+  // 10. Mayor gasto
+  const mayor = gastos.reduce((a,m) => (!a || m.importe < a.importe) ? m : a, null);
+  if (mayor && totalG > 0 && -mayor.importe / totalG > 0.2 && mayor.cat !== "Hogar y facturas") {
+    add("info","🔎","Un solo gasto se lleva buena parte del presupuesto",`"${mayor.concepto}" (${fmtEur(-mayor.importe)}) es el ${(-mayor.importe/totalG*100).toFixed(0)}% de tus gastos del periodo.`);
+  }
+
+  // Regla 50/30/20
+  if (totalI > 0) {
+    const nec = NECESIDADES.reduce((a,c) => a + cat(c), 0);
+    const des = totalG - nec;
+    const pc = v => Math.max(0, v / totalI * 100);
+    const a = pc(nec), b = pc(des), c = Math.max(0, 100 - a - b);
+    $("regla").innerHTML = `
+      <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Regla 50/30/20 (lo recomendable: 50% necesidades · 30% caprichos · 20% ahorro)</div>
+      <div class="split">
+        <div style="width:${Math.min(a,100)}%;background:#3b6fe0">${a>=8?a.toFixed(0)+"%":""}</div>
+        <div style="width:${Math.min(b,100-Math.min(a,100))}%;background:#e0793b">${b>=8?b.toFixed(0)+"%":""}</div>
+        <div style="width:${c}%;background:#2e9e5b">${c>=8?c.toFixed(0)+"%":""}</div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:#3b6fe0"></span>Necesidades ${fmtEur(pm(nec))}/mes</span>
+        <span><span class="dot" style="background:#e0793b"></span>Caprichos y otros ${fmtEur(pm(des))}/mes</span>
+        <span><span class="dot" style="background:#2e9e5b"></span>Ahorro ${fmtEur(pm(Math.max(0,ahorro)))}/mes</span>
+      </div>`;
+    if (a > 60) add("aviso","🏠","Tus gastos básicos superan el 60% de tus ingresos","Lo ideal es que rondaran el 50%. Revisa facturas (luz, móvil, seguros): cambiar de tarifa suele ser la forma más fácil de ahorrar sin renunciar a nada.");
+    if (b > 35) add("aviso","🛍️",`Los caprichos son el ${b.toFixed(0)}% de tus ingresos`,`Lo recomendable es no pasar del 30%. Bajar al 30% te liberaría ${fmtEur(pm(totalI*(b-30)/100))} al mes.`);
+  } else $("regla").innerHTML = "";
+
+  const orden = {mal:0, aviso:1, info:2, bien:3};
+  tips.sort((x,y) => orden[x.tipo] - orden[y.tipo]);
+  $("consejos").innerHTML = tips.map(t => `
+    <div class="tip ${t.tipo}"><div class="ic">${t.ic}</div><div><b>${esc(t.titulo)}</b>${esc(t.texto)}</div></div>`).join("");
+}
+
+$("objetivo").value = localStorage.getItem(OBJ_KEY) || "";
+$("objetivo").oninput = () => { localStorage.setItem(OBJ_KEY, $("objetivo").value); if (movs.length) pintar(); };
+
+function pintarTabla(gastos){
+  const q = norm($("search").value);
+  let lista = gastos;
+  if (filtroCat) lista = lista.filter(m => m.cat === filtroCat);
+  if (q) lista = lista.filter(m => norm(m.concepto).includes(q));
+  lista = [...lista].sort((a,b) => (b.fecha||0) - (a.fecha||0));
+  $("listTitle").textContent = filtroCat ? `${filtroCat} (${lista.length})` : `Todos los gastos (${lista.length})`;
+  const opts = NOMBRES.map(c => `<option>${esc(c)}</option>`).join("");
+  $("tbody").innerHTML = lista.map(m => `
+    <tr>
+      <td>${fmtFecha(m.fecha)}</td>
+      <td>${esc(m.concepto)}</td>
+      <td><select data-c="${esc(m.concepto)}">${opts.replace(`<option>${esc(m.cat)}</option>`, `<option selected>${esc(m.cat)}</option>`)}</select></td>
+      <td class="n neg">${fmtEur(m.importe)}</td>
+    </tr>`).join("");
+  $("tbody").querySelectorAll("select").forEach(s => s.onchange = () => {
+    manual[norm(s.dataset.c)] = s.value;
+    localStorage.setItem(MANUAL_KEY, JSON.stringify(manual));
+    movs.forEach(m => { if (m.importe < 0) m.cat = categorizar(m.concepto); });
+    pintar();
+  });
+}
+
+$("search").oninput = pintar;
+$("showAll").onclick = () => { filtroCat = null; $("search").value = ""; pintar(); };
+</script>
+</body>
+</html>

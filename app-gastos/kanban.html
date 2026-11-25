@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban · App de Gastos</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#6b7385;--line:#e4e7ec;--todo:#4b5563;--doing:#4f46e5;--done:#059669}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  .wrap{max-width:1200px;margin:0 auto;padding:22px 16px 50px}
+  h1{font-size:22px;margin:0}
+  .sub{color:var(--muted);font-size:14px;margin:4px 0 16px}
+  .roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .role{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+  .role b{margin-right:4px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
+  input,select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+  input[type=text]{flex:1;min-width:220px}
+  button{cursor:pointer} button:hover{background:#f0f3f9}
+  button.primary{background:var(--doing);color:#fff;border-color:var(--doing)} button.primary:hover{opacity:.9}
+  .spacer{flex:1}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:800px){.board{grid-template-columns:1fr}}
+  .col{background:#eceef2;border-radius:12px;padding:10px;min-height:300px;transition:.15s}
+  .col.over{background:#dfe3ff}
+  .col h2{font-size:13px;letter-spacing:.06em;margin:4px 6px 10px;display:flex;justify-content:space-between}
+  .col[data-col=todo] h2{color:var(--todo)} .col[data-col=doing] h2{color:var(--doing)} .col[data-col=done] h2{color:var(--done)}
+  .count{background:#fff;border-radius:999px;padding:1px 8px;font-size:12px;color:var(--muted)}
+  .wip{font-size:11px;color:var(--muted);margin:-6px 6px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card.dragging{opacity:.4}
+  .card .t{font-size:14px;line-height:1.35}
+  .card .meta{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;flex-wrap:wrap}
+  .tag{border-radius:6px;padding:2px 7px;background:#f0f2f6;color:var(--muted)}
+  .tag.v{background:#eef3ff;color:var(--doing);font-weight:600}
+  .who{border:none;background:transparent;padding:0 2px;font-size:12px;color:var(--txt)}
+  .del{margin-left:auto;border:none;background:none;color:#b0b6c3;padding:0 4px;font-size:16px;line-height:1}
+  .del:hover{color:#d64545;background:none}
+  .moves{display:none;gap:4px} @media (hover:none){.moves{display:flex}}
+  .moves button{padding:1px 6px;font-size:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;max-width:90%;box-shadow:0 6px 20px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.2s}
+  .toast.show{opacity:1}
+  .toast code{background:#ffffff22;padding:2px 6px;border-radius:4px}
+  .rules{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📋 Tablero Kanban · App de Gastos</h1>
+  <div class="sub">1º DAM · SCRUM + Kanban + IA + Git</div>
+
+  <div class="roles">
+    <div class="role"><b>PO</b>Mihai Valentin · decide qué es prioritario</div>
+    <div class="role"><b>SM</b>Darío · controla cuándo se para (bloqueos)</div>
+    <div class="role"><b>SM</b>José Luis · controla cuándo se sigue (tiempos)</div>
+    <div class="role"><b>Devs</b>Todos</div>
+  </div>
+
+  <div class="bar">
+    <input type="text" id="nTitulo" placeholder="Nueva micro-tarea (ej. v0.6: gráfico de quesito por categorías)">
+    <select id="nWho"></select>
+    <button class="primary" id="add">Añadir</button>
+    <span class="spacer"></span>
+    <button id="export" title="Descarga tablero.json para subirlo a Git">Exportar</button>
+    <button id="import" title="Carga un tablero.json de un compañero">Importar</button>
+    <button id="reset" title="Vuelve a las tareas iniciales">Reiniciar</button>
+    <input type="file" id="fileIn" accept=".json" hidden>
+  </div>
+
+  <div class="board">
+    <div class="col" data-col="todo"><h2>POR HACER <span class="count"></span></h2><div class="wip">El PO ordena: lo de arriba es lo más prioritario</div><div class="list"></div></div>
+    <div class="col" data-col="doing"><h2>HACIENDO <span class="count"></span></h2><div class="wip">⚠️ Máximo 1 tarea por persona</div><div class="list"></div></div>
+    <div class="col" data-col="done"><h2>HECHO <span class="count"></span></h2><div class="wip">Al llegar aquí: git commit + push</div><div class="list"></div></div>
+  </div>
+
+  <div class="rules">
+    Arrastra las tarjetas entre columnas (o dentro de POR HACER para cambiar la prioridad). Haz clic en el nombre para cambiar el responsable.<br>
+    El tablero se guarda en este navegador. Para compartirlo, <b>Exportar</b> → sube <code>tablero.json</code> a Git → los demás hacen <b>Importar</b>.
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PERSONAS = ["Mihai Valentin","Darío","José Luis"];
+const SIN = "Sin asignar";
+const KEY = "kanban_app_gastos_v1";
+const INICIAL = [
+  {t:"Repartir roles (PO, SM, Devs)", who:"Mihai Valentin", col:"done", v:"Paso 1"},
+  {t:"Brainstorming: 5 historias de usuario", who:"Mihai Valentin", col:"done", v:"Paso 2"},
+  {t:"Crear el tablero Kanban", who:"José Luis", col:"done", v:"Paso 3"},
+  {t:"Subir Excel/CSV y listar movimientos", who:"Mihai Valentin", col:"done", v:"v0.1"},
+  {t:"Sumar gastos, ingresos y balance", who:"Darío", col:"done", v:"v0.2"},
+  {t:"Clasificar gastos por categorías con barras", who:"José Luis", col:"done", v:"v0.3"},
+  {t:"Cambiar categoría a mano + localStorage + filtro por mes", who:"Mihai Valentin", col:"done", v:"v0.4"},
+  {t:"Mini gestor: consejos de ahorro y regla 50/30/20", who:"Darío", col:"done", v:"v0.5"},
+  {t:"Instalar Git, crear repo en GitHub y primer push", who:"Darío", col:"doing", v:"Paso 4"},
+  {t:"Gráfico de quesito (donut) por categorías", who:SIN, col:"todo", v:"v0.6"},
+  {t:"Gráfico de evolución mes a mes", who:SIN, col:"todo", v:"v0.7"},
+  {t:"Añadir palabras clave propias a cada categoría", who:SIN, col:"todo", v:"v0.8"},
+  {t:"Exportar el resumen a PDF / imprimir", who:SIN, col:"todo", v:"v0.9"},
+  {t:"Modo oscuro y repaso de colores", who:SIN, col:"todo", v:"v1.0"},
+].map((c,i) => ({...c, id: "c"+i}));
+
+let tareas = cargar();
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function cargar(){
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) return d; } catch {}
+  return structuredClone(INICIAL);
+}
+function guardar(){ localStorage.setItem(KEY, JSON.stringify(tareas)); }
+
+function toast(html){
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 4500);
+}
+
+const opcionesWho = sel => [...PERSONAS, SIN].map(p => `<option ${p===sel?"selected":""}>${esc(p)}</option>`).join("");
+$("#nWho").innerHTML = opcionesWho(SIN);
+
+// Comprueba el límite WIP: 1 tarea en HACIENDO por persona
+function puedeHacer(tarea, who = tarea.who){
+  if (who === SIN) { toast("Asigna un responsable antes de pasarla a <b>HACIENDO</b>."); return false; }
+  const otra = tareas.find(x => x.col === "doing" && x.who === who && x.id !== tarea.id);
+  if (otra) { toast(`⚠️ <b>${esc(who)}</b> ya está con «${esc(otra.t)}». Máximo 1 tarea en HACIENDO por persona.`); return false; }
+  return true;
+}
+
+function mover(id, col, antesDe){
+  const t = tareas.find(x => x.id === id);
+  if (!t) return;
+  if (col === "doing" && t.col !== "doing" && !puedeHacer(t)) return;
+  const venia = t.col;
+  tareas = tareas.filter(x => x.id !== id);
+  t.col = col;
+  const idx = antesDe ? tareas.findIndex(x => x.id === antesDe) : -1;
+  idx >= 0 ? tareas.splice(idx, 0, t) : tareas.push(t);
+  guardar(); pintar();
+  if (col === "done" && venia !== "done") {
+    const v = /^v\d/.test(t.v) ? t.v : "v0.x";
+    toast(`✅ ¡Hecho! Guarda la versión: <code>git commit -am "${esc(v)}: ${esc(t.t)}"</code>`);
+  }
+}
+
+function pintar(){
+  document.querySelectorAll(".col").forEach(colEl => {
+    const col = colEl.dataset.col;
+    const lista = tareas.filter(t => t.col === col);
+    colEl.querySelector(".count").textContent = lista.length;
+    colEl.querySelector(".list").innerHTML = lista.map(t => `
+      <div class="card" draggable="true" data-id="${t.id}">
+        <div class="t">${esc(t.t)}</div>
+        <div class="meta">
+          ${t.v ? `<span class="tag v">${esc(t.v)}</span>` : ""}
+          <span class="tag">👤 <select class="who" data-id="${t.id}">${opcionesWho(t.who)}</select></span>
+          <span class="moves">
+            ${col!=="todo"?`<button data-mv="${t.id}" data-to="${col==="done"?"doing":"todo"}">←</button>`:""}
+            ${col!=="done"?`<button data-mv="${t.id}" data-to="${col==="todo"?"doing":"done"}">→</button>`:""}
+          </span>
+          <button class="del" data-del="${t.id}" title="Borrar">×</button>
+        </div>
+      </div>`).join("");
+  });
+}
+
+// --- Drag & drop ---
+let arrastrando = null;
+document.addEventListener("dragstart", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  arrastrando = c.dataset.id; c.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move";
+});
+document.addEventListener("dragend", e => {
+  e.target.closest?.(".card")?.classList.remove("dragging");
+  document.querySelectorAll(".col").forEach(c => c.classList.remove("over"));
+});
+document.querySelectorAll(".col").forEach(colEl => {
+  colEl.addEventListener("dragover", e => { e.preventDefault(); colEl.classList.add("over"); });
+  colEl.addEventListener("dragleave", e => { if (!colEl.contains(e.relatedTarget)) colEl.classList.remove("over"); });
+  colEl.addEventListener("drop", e => {
+    e.preventDefault(); colEl.classList.remove("over");
+    if (!arrastrando) return;
+    // Soltar encima de otra tarjeta = colocarla antes de ella
+    const destino = e.target.closest(".card");
+    let antes = null;
+    if (destino && destino.dataset.id !== arrastrando) {
+      const r = destino.getBoundingClientRect();
+      if (e.clientY < r.top + r.height/2) antes = destino.dataset.id;
+      else antes = destino.nextElementSibling?.dataset.id || null;
+    }
+    mover(arrastrando, colEl.dataset.col, antes);
+    arrastrando = null;
+  });
+});
+
+// --- Clicks y cambios ---
+document.addEventListener("click", e => {
+  const del = e.target.dataset.del, mv = e.target.dataset.mv;
+  if (del) {
+    const t = tareas.find(x => x.id === del);
+    if (confirm(`¿Borrar «${t.t}»?`)) { tareas = tareas.filter(x => x.id !== del); guardar(); pintar(); }
+  }
+  if (mv) mover(mv, e.target.dataset.to);
+});
+document.addEventListener("change", e => {
+  if (!e.target.classList.contains("who")) return;
+  const t = tareas.find(x => x.id === e.target.dataset.id);
+  if (t.col === "doing" && !puedeHacer(t, e.target.value)) { e.target.value = t.who; return; }
+  t.who = e.target.value; guardar(); pintar();
+});
+
+function anadir(){
+  const titulo = $("#nTitulo").value.trim();
+  if (!titulo) return $("#nTitulo").focus();
+  const m = titulo.match(/^(v\d+(\.\d+)*)\s*[:\-]\s*(.+)$/i);
+  tareas.push({ id: "c" + Date.now(), t: m ? m[3] : titulo, v: m ? m[1] : "", who: $("#nWho").value, col: "todo" });
+  $("#nTitulo").value = ""; guardar(); pintar();
+}
+$("#add").onclick = anadir;
+$("#nTitulo").onkeydown = e => { if (e.key === "Enter") anadir(); };
+
+$("#export").onclick = () => {
+  const blob = new Blob([JSON.stringify(tareas, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tablero.json"; a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("#import").onclick = () => $("#fileIn").click();
+$("#fileIn").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d)) throw new Error("formato no válido");
+    tareas = d; guardar(); pintar(); toast("Tablero importado ✔");
+  } catch (err) { toast("No se pudo importar: " + esc(err.message)); }
+  e.target.value = "";
+};
+$("#reset").onclick = () => {
+  if (confirm("¿Volver al tablero inicial? Se perderán los cambios no exportados.")) { tareas = structuredClone(INICIAL); guardar(); pintar(); }
+};
+
+pintar();
+</script>
+</body>
+</html>
