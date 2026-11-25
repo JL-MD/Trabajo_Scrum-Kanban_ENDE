@@ -115,7 +115,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v0.7 | Gráfico de evolución mes a mes | ⬜ Por hacer |
 | v0.8 | Añadir palabras clave propias a cada categoría desde la web | ⬜ Por hacer |
 | v0.9 | Exportar el resumen a PDF / imprimir | ⬜ Por hacer |
-| v1.0 | Modo oscuro y repaso final de colores | ⬜ Por hacer |
+| v1.0 | Modo oscuro y repaso final de colores | ✅ Hecho |
 
 > ❌ **Error típico:** pedir a la IA "hazme la app completa con gráficos, login y todo". Saldría un código gigante que no sabríamos arreglar.
 > ✅ **Forma correcta:** micro-fases de 30 min, y un commit al terminar cada una.

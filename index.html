@@ -4,19 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿En qué me gasto el dinero?</title>
+<script>
+  // Aplicar el tema guardado (o el del sistema) antes de pintar, para que no parpadee
+  (function(){
+    const t = localStorage.getItem("gastos_tema") ||
+      (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#6b7385;--line:#e4e7ec;--red:#d64545;--green:#2e9e5b;--accent:#3b6fe0}
+  /* ---- Tema claro (por defecto) ---- */
+  :root{
+    color-scheme:light;
+    --bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#5f6779;--line:#e4e7ec;
+    --input:#fff;--hover:#f0f3f9;--track:#eef0f4;--dropline:#b8c0d0;
+    --red:#c93c3c;--green:#23874c;--accent:#3b6fe0;--yellow:#c9961f;
+    --soft-red:#fdf0f0;--soft-yellow:#fdf7e8;--soft-green:#eaf6ef;--soft-blue:#eef3ff;
+    --c-nec:#3b6fe0;--c-des:#e0793b;--c-aho:#2e9e5b;
+    --shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  /* ---- Tema oscuro ---- */
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0f1218;--card:#181c24;--txt:#e6e9ef;--muted:#9aa3b5;--line:#2a303c;
+    --input:#11151c;--hover:#222836;--track:#262c38;--dropline:#3a4252;
+    --red:#f07a7a;--green:#4cc283;--accent:#7097f2;--yellow:#e6b94a;
+    --soft-red:#2a1719;--soft-yellow:#2a2314;--soft-green:#13241b;--soft-blue:#162038;
+    --c-nec:#5b86ec;--c-des:#ea8a4f;--c-aho:#3fb071;
+    --shadow:none;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);transition:background .2s,color .2s}
   .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  #tema{flex:none;font-size:14px;padding:6px 12px;border-radius:999px}
   h1{font-size:24px;margin:0 0 4px}
   p.sub{color:var(--muted);margin:0 0 20px}
-  .drop{border:2px dashed #b8c0d0;border-radius:14px;background:var(--card);padding:36px;text-align:center;cursor:pointer;transition:.15s}
-  .drop.over{border-color:var(--accent);background:#eef3ff}
+  .drop{border:2px dashed var(--dropline);border-radius:14px;background:var(--card);padding:36px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover{border-color:var(--accent)}
+  .drop.over{border-color:var(--accent);background:var(--soft-blue)}
   .drop strong{display:block;font-size:17px;margin-bottom:6px}
   .drop span{color:var(--muted);font-size:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;box-shadow:var(--shadow)}
   .card h2{font-size:16px;margin:0 0 14px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -25,14 +55,16 @@
   .neg{color:var(--red)} .pos{color:var(--green)}
   .map{display:flex;flex-wrap:wrap;gap:12px;align-items:end;font-size:13px}
   .map label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
-  select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+  select,input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--txt)}
   .cat{display:grid;grid-template-columns:170px 1fr 110px 50px;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer}
-  .cat:hover,.cat.sel{background:#f0f3f9}
-  .bar{height:14px;background:#eef0f4;border-radius:7px;overflow:hidden}
+  .cat:hover,.cat.sel{background:var(--hover)}
+  .bar{height:14px;background:var(--track);border-radius:7px;overflow:hidden}
   .bar>div{height:100%;border-radius:7px}
   .cat .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
   .cat .pct{text-align:right;color:var(--muted);font-size:13px}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+  [data-theme="dark"] .bar>div,[data-theme="dark"] .dot{filter:brightness(1.15) saturate(1.05)}
+  tbody tr:hover{background:var(--hover)}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
   th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
@@ -43,17 +75,17 @@
   .hidden{display:none}
   .note{font-size:12px;color:var(--muted);margin-top:10px}
   .err{color:var(--red);margin-top:12px}
-  button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
-  button:hover{background:#f0f3f9}
+  button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--txt);cursor:pointer}
+  button:hover{background:var(--hover)}
   .goal{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
   .goal input{width:90px}
   .tip{display:flex;gap:12px;padding:12px 14px;border-radius:10px;margin-top:10px;border-left:4px solid;font-size:14px;line-height:1.45}
   .tip .ic{font-size:20px;line-height:1}
   .tip b{display:block;margin-bottom:2px}
-  .tip.mal{background:#fdf0f0;border-color:var(--red)}
-  .tip.aviso{background:#fdf7e8;border-color:#d6a52e}
-  .tip.bien{background:#eef8f2;border-color:var(--green)}
-  .tip.info{background:#eef3ff;border-color:var(--accent)}
+  .tip.mal{background:var(--soft-red);border-color:var(--red)}
+  .tip.aviso{background:var(--soft-yellow);border-color:var(--yellow)}
+  .tip.bien{background:var(--soft-green);border-color:var(--green)}
+  .tip.info{background:var(--soft-blue);border-color:var(--accent)}
   .split{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:4px 0 6px;font-size:12px;color:#fff;font-weight:600}
   .split div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
   .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
@@ -62,7 +94,10 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>¿En qué me gasto el dinero?</h1>
+  <div class="top">
+    <h1>¿En qué me gasto el dinero?</h1>
+    <button id="tema" title="Cambiar entre modo claro y oscuro">🌙 Modo oscuro</button>
+  </div>
   <p class="sub">Sube el Excel (o CSV) de movimientos de tu banco. Todo se procesa en tu navegador: el archivo no se envía a ningún sitio.</p>
 
   <div class="drop" id="drop">
@@ -485,14 +520,14 @@ function pintarGestor(ms, gastos, totalI, totalG, porCat){
     $("regla").innerHTML = `
       <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Regla 50/30/20 (lo recomendable: 50% necesidades · 30% caprichos · 20% ahorro)</div>
       <div class="split">
-        <div style="width:${Math.min(a,100)}%;background:#3b6fe0">${a>=8?a.toFixed(0)+"%":""}</div>
-        <div style="width:${Math.min(b,100-Math.min(a,100))}%;background:#e0793b">${b>=8?b.toFixed(0)+"%":""}</div>
-        <div style="width:${c}%;background:#2e9e5b">${c>=8?c.toFixed(0)+"%":""}</div>
+        <div style="width:${Math.min(a,100)}%;background:var(--c-nec)">${a>=8?a.toFixed(0)+"%":""}</div>
+        <div style="width:${Math.min(b,100-Math.min(a,100))}%;background:var(--c-des)">${b>=8?b.toFixed(0)+"%":""}</div>
+        <div style="width:${c}%;background:var(--c-aho)">${c>=8?c.toFixed(0)+"%":""}</div>
       </div>
       <div class="legend">
-        <span><span class="dot" style="background:#3b6fe0"></span>Necesidades ${fmtEur(pm(nec))}/mes</span>
-        <span><span class="dot" style="background:#e0793b"></span>Caprichos y otros ${fmtEur(pm(des))}/mes</span>
-        <span><span class="dot" style="background:#2e9e5b"></span>Ahorro ${fmtEur(pm(Math.max(0,ahorro)))}/mes</span>
+        <span><span class="dot" style="background:var(--c-nec)"></span>Necesidades ${fmtEur(pm(nec))}/mes</span>
+        <span><span class="dot" style="background:var(--c-des)"></span>Caprichos y otros ${fmtEur(pm(des))}/mes</span>
+        <span><span class="dot" style="background:var(--c-aho)"></span>Ahorro ${fmtEur(pm(Math.max(0,ahorro)))}/mes</span>
       </div>`;
     if (a > 60) add("aviso","🏠","Tus gastos básicos superan el 60% de tus ingresos","Lo ideal es que rondaran el 50%. Revisa facturas (luz, móvil, seguros): cambiar de tarifa suele ser la forma más fácil de ahorrar sin renunciar a nada.");
     if (b > 35) add("aviso","🛍️",`Los caprichos son el ${b.toFixed(0)}% de tus ingresos`,`Lo recomendable es no pasar del 30%. Bajar al 30% te liberaría ${fmtEur(pm(totalI*(b-30)/100))} al mes.`);
@@ -503,6 +538,19 @@ function pintarGestor(ms, gastos, totalI, totalG, porCat){
   $("consejos").innerHTML = tips.map(t => `
     <div class="tip ${t.tipo}"><div class="ic">${t.ic}</div><div><b>${esc(t.titulo)}</b>${esc(t.texto)}</div></div>`).join("");
 }
+
+// ---------- Modo oscuro ----------
+function etiquetaTema(){
+  const oscuro = document.documentElement.dataset.theme === "dark";
+  $("tema").textContent = oscuro ? "☀️ Modo claro" : "🌙 Modo oscuro";
+}
+$("tema").onclick = () => {
+  const nuevo = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = nuevo;
+  localStorage.setItem("gastos_tema", nuevo);
+  etiquetaTema();
+};
+etiquetaTema();
 
 $("objetivo").value = localStorage.getItem(OBJ_KEY) || "";
 $("objetivo").oninput = () => { localStorage.setItem(OBJ_KEY, $("objetivo").value); if (movs.length) pintar(); };
