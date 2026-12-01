@@ -96,5 +96,12 @@
     "col": "done",
     "v": "v1.0",
     "id": "c13"
+  },
+  {
+    "t": "Botón de datos de ejemplo para probar y para la demo",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v1.1",
+    "id": "c14"
   }
 ]
