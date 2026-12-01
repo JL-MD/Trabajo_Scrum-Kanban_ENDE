@@ -15,8 +15,9 @@ Una web llamada **"¿En qué me gasto el dinero?"**. Subes el Excel (o CSV) de m
 - Te dice **dónde más gastas** (los comercios en los que más dinero se te va).
 - Tiene un **mini gestor** que te da consejos de ahorro: regla 50/30/20, objetivo de ahorro, **presupuestos por categoría**, previsión de fin de mes, suscripciones, gastos hormiga, comisiones…
 - Te deja **crear tus propias reglas** ("si el concepto contiene X → categoría Y") y marcar movimientos como **"No contar"** (traspasos entre tus cuentas).
+- Te enseña **qué días de la semana gastas más**.
 - Se puede **imprimir o guardar como PDF**, y **descargar un Excel** con los movimientos ya clasificados.
-- Tiene **modo oscuro**, funciona en el **móvil** y trae **datos de ejemplo** para probarla sin usar datos reales.
+- Tiene **modo oscuro**, funciona en el **móvil**, puede **recordar tus datos** en el navegador (si tú quieres) y trae **datos de ejemplo** para probarla sin usar datos reales.
 
 Todo funciona en un único `index.html`, sin servidor ni base de datos. El Excel **no sale del ordenador**: se procesa en el navegador.
 
@@ -72,6 +73,9 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 | v1.2 | Presupuesto mensual por categoría, con avisos | Darío | ✅ |
 | v1.3 | Dónde más gastas, gasto medio al día, previsión de fin de mes y ordenar la tabla | José Luis | ✅ |
 | v1.4 | Subir varios archivos a la vez sin contar dos veces los repetidos | Darío | ✅ |
+| v1.5 | Recordar los datos en el navegador (opcional) y botón para borrarlos | José Luis | ✅ |
+| v1.6 | ¿Qué días gastas más? (gasto por día de la semana) y aviso de fin de semana | Mihai Valentin | ✅ |
+| v1.7 | Kanban con modo oscuro, tablero inicial al día y enlace desde la app | José Luis | ✅ |
 
 ---
 
@@ -98,6 +102,11 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 | `67366a4` | 01/12/2026 | Mihai Valentin | v1.3: top comercios, media diaria y previsión |
 | `1191949` | 01/12/2026 | Mihai Valentin | v1.4: varios archivos a la vez |
 | `6d5b548` | 01/12/2026 | Mihai Valentin | Ajuste del buscador en el móvil |
+| `45ee1f6` | 01/12/2026 | Mihai Valentin | Recopilatorio actualizado |
+| `1417264` | 01/12/2026 | Mihai Valentin | v1.5: recordar datos en el navegador |
+| `0afdfae` | 01/12/2026 | Mihai Valentin | v1.6: gasto por día de la semana |
+| `312a1a8` | 01/12/2026 | Mihai Valentin | v1.7: Kanban con modo oscuro |
+| `3c98ab2` | 01/12/2026 | Mihai Valentin | README del repositorio y guion de la demo |
 
 ---
 
@@ -110,8 +119,9 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 | `app-gastos/tablero.json` | El estado del tablero, para compartirlo (Exportar / Importar) |
 | `app-gastos/SCRUM.md` | Roles, historias, micro-fases y bucle de trabajo |
 | `app-gastos/RECOPILATORIO.md` | Este documento |
+| `app-gastos/DEMO.md` | Guion de la demo del viernes y plantilla de la Daily |
 | `.gitignore` | Evita subir los Excel del banco, `.idea/` y archivos de configuración |
-| `README.md` | Portada del repositorio |
+| `README.md` | Portada del repositorio: qué es, cómo se abre y cómo verla online |
 
 ---
 
@@ -135,9 +145,10 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 
 **A mejorar**
 - Hasta la v0.5, la app se hizo en dos pasos grandes y se guardó en un solo commit.
-- De la v0.6 a la v1.4 ya trabajamos en micro-fases: cada versión se probó en el navegador y tiene su propio commit. Aun así, se hicieron todas seguidas en la misma sesión, y los commits salen con el usuario de Git de Mihai Valentin. Lo ideal es que cada responsable haga el commit de su tarea desde su ordenador.
+- De la v0.6 a la v1.7 ya trabajamos en micro-fases: cada versión se probó en el navegador y tiene su propio commit. Aun así, se hicieron todas seguidas en la misma sesión, y los commits salen con el usuario de Git de Mihai Valentin. Lo ideal es que cada responsable haga el commit de su tarea desde su ordenador.
 
-**Siguientes pasos**
-- Daily de 10 minutos al empezar cada clase.
-- Demo del viernes con el botón de datos de ejemplo. El PO elige las 3 tareas siguientes, porque ahora la columna POR HACER está vacía.
-- Ideas para el backlog: guardar el análisis para no volver a subir el Excel, gastos por día de la semana, instalar la web como app en el móvil.
+**Lo que queda (solo lo podemos hacer nosotros)**
+- Hacer la **Daily** de 10 minutos al empezar cada clase (plantilla en `DEMO.md`).
+- Hacer la **demo del viernes** siguiendo `DEMO.md` y que el PO elija las 3 tareas siguientes, porque POR HACER está vacío.
+- Que Darío y José Luis hagan `git pull` y, a partir de ahora, cada uno haga los commits de sus propias tareas.
+- (Opcional) José Luis, como dueño del repositorio, puede activar GitHub Pages para tener la app online (pasos en `README.md`).
