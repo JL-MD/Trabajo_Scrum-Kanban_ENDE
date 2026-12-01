@@ -1,1 +1,68 @@
 # Trabajo_Scrum-Kanban_ENDE
+
+**¿En qué me gasto el dinero?** es una web que lee el Excel de movimientos de tu banco y te dice en qué se te va el dinero, con gráficos y consejos de ahorro.
+
+Proyecto de 1º DAM (Entornos de Desarrollo) hecho con **SCRUM + Kanban + IA + Git**.
+
+| Rol | Persona |
+|---|---|
+| Product Owner | Mihai Valentin |
+| Scrum Master (bloqueos) | Darío |
+| Scrum Master (avance) | José Luis |
+| Developers | Los tres |
+
+## Cómo abrirla
+
+1. Descarga el repositorio:
+   ```
+   git clone https://github.com/JL-MD/Trabajo_Scrum-Kanban_ENDE.git
+   ```
+2. Abre **`app-gastos/index.html`** con doble clic.
+3. Arrastra el Excel (o CSV) de tu banco, o pulsa **✨ Probar con datos de ejemplo**.
+
+No hace falta instalar nada. El Excel **no se envía a ningún sitio**: todo se procesa en tu navegador.
+
+## Qué hace
+
+- Clasifica cada gasto en 14 categorías, con **gráfico de quesito** y barras.
+- **Gastos, ingresos, balance y gasto medio al día**, con filtro por mes.
+- **Evolución mes a mes**, **dónde más gastas** (top comercios) y **qué días de la semana gastas más**.
+- **Mini gestor** con consejos de ahorro:
+  - regla 50/30/20, objetivo de ahorro y presupuestos por categoría;
+  - previsión de fin de mes;
+  - avisos de suscripciones, gastos hormiga, comisiones y fin de semana.
+- **Tus propias reglas** ("si el concepto contiene X → categoría Y") y opción **«No contar»** para traspasos.
+- **Varios archivos a la vez**, sin contar dos veces los movimientos repetidos.
+- **Imprimir / PDF**, **descargar Excel** clasificado, **modo oscuro**, versión para **móvil** y **recordar los datos** en el navegador (opcional).
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| [`app-gastos/index.html`](app-gastos/index.html) | La aplicación |
+| [`app-gastos/kanban.html`](app-gastos/kanban.html) | Tablero Kanban del equipo |
+| [`app-gastos/tablero.json`](app-gastos/tablero.json) | Estado del tablero (se carga con *Importar*) |
+| [`app-gastos/SCRUM.md`](app-gastos/SCRUM.md) | Roles, historias de usuario, micro-fases y forma de trabajar |
+| [`app-gastos/RECOPILATORIO.md`](app-gastos/RECOPILATORIO.md) | Resumen de todo lo hecho |
+| [`app-gastos/DEMO.md`](app-gastos/DEMO.md) | Guion para la demo del viernes |
+
+## Forma de trabajar
+
+- Antes de cada clase: `git pull`.
+- Cada tarea: Pide → Pega → Prueba.
+- Al pasarla a HECHO:
+  ```
+  git add .
+  git commit -m "vX.Y: qué has hecho"
+  git push
+  ```
+
+## (Opcional) Verla online con GitHub Pages
+
+Solo puede activarlo el dueño del repositorio (JL-MD):
+
+1. Entrar en **Settings → Pages**.
+2. En "Branch", elegir `main` y la carpeta `/ (root)`, y pulsar **Save**.
+3. A los pocos minutos, la app estará en `https://jl-md.github.io/Trabajo_Scrum-Kanban_ENDE/app-gastos/`.
+
+Aunque esté online, los Excel se siguen procesando solo en el navegador de cada uno.
