@@ -4,8 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kanban · App de Gastos</title>
+<script>
+  // Mismo tema que la app (se comparte la preferencia guardada)
+  document.documentElement.dataset.theme = localStorage.getItem("gastos_tema") ||
+    (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#6b7385;--line:#e4e7ec;--todo:#4b5563;--doing:#4f46e5;--done:#059669}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .head .links{display:flex;gap:8px}
+  .head a{color:var(--doing);text-decoration:none;font-size:14px;padding:7px 10px}
+  :root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--txt:#1d2330;--muted:#5f6779;--line:#e4e7ec;--todo:#4b5563;--doing:#4f46e5;--done:#059669;--input:#fff;--hover:#f0f3f9;--colbg:#eceef2;--colover:#dfe3ff;--tag:#f0f2f6;--tagv:#eef3ff}
+  [data-theme="dark"]{color-scheme:dark;--bg:#0f1218;--card:#181c24;--txt:#e6e9ef;--muted:#9aa3b5;--line:#2a303c;--todo:#aeb6c4;--doing:#8b87f5;--done:#3fc795;--input:#11151c;--hover:#222836;--colbg:#141820;--colover:#1d2440;--tag:#222836;--tagv:#1e2242}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
   .wrap{max-width:1200px;margin:0 auto;padding:22px 16px 50px}
@@ -15,25 +24,25 @@
   .role{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
   .role b{margin-right:4px}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
-  input,select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+  input,select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--txt)}
   input[type=text]{flex:1;min-width:220px}
-  button{cursor:pointer} button:hover{background:#f0f3f9}
+  button{cursor:pointer} button:hover{background:var(--hover)}
   button.primary{background:var(--doing);color:#fff;border-color:var(--doing)} button.primary:hover{opacity:.9}
   .spacer{flex:1}
   .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   @media (max-width:800px){.board{grid-template-columns:1fr}}
-  .col{background:#eceef2;border-radius:12px;padding:10px;min-height:300px;transition:.15s}
-  .col.over{background:#dfe3ff}
+  .col{background:var(--colbg);border-radius:12px;padding:10px;min-height:300px;transition:.15s}
+  .col.over{background:var(--colover)}
   .col h2{font-size:13px;letter-spacing:.06em;margin:4px 6px 10px;display:flex;justify-content:space-between}
   .col[data-col=todo] h2{color:var(--todo)} .col[data-col=doing] h2{color:var(--doing)} .col[data-col=done] h2{color:var(--done)}
-  .count{background:#fff;border-radius:999px;padding:1px 8px;font-size:12px;color:var(--muted)}
+  .count{background:var(--card);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--muted)}
   .wip{font-size:11px;color:var(--muted);margin:-6px 6px 10px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .card.dragging{opacity:.4}
   .card .t{font-size:14px;line-height:1.35}
   .card .meta{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;flex-wrap:wrap}
-  .tag{border-radius:6px;padding:2px 7px;background:#f0f2f6;color:var(--muted)}
-  .tag.v{background:#eef3ff;color:var(--doing);font-weight:600}
+  .tag{border-radius:6px;padding:2px 7px;background:var(--tag);color:var(--muted)}
+  .tag.v{background:var(--tagv);color:var(--doing);font-weight:600}
   .who{border:none;background:transparent;padding:0 2px;font-size:12px;color:var(--txt)}
   .del{margin-left:auto;border:none;background:none;color:#b0b6c3;padding:0 4px;font-size:16px;line-height:1}
   .del:hover{color:#d64545;background:none}
@@ -47,8 +56,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>📋 Tablero Kanban · App de Gastos</h1>
-  <div class="sub">1º DAM · SCRUM + Kanban + IA + Git</div>
+  <div class="head">
+    <div>
+      <h1>📋 Tablero Kanban · App de Gastos</h1>
+      <div class="sub">1º DAM · SCRUM + Kanban + IA + Git</div>
+    </div>
+    <div class="links">
+      <a href="index.html">← Abrir la app</a>
+      <button id="tema" title="Cambiar entre modo claro y oscuro">🌙 Modo oscuro</button>
+    </div>
+  </div>
 
   <div class="roles">
     <div class="role"><b>PO</b>Mihai Valentin · decide qué es prioritario</div>
@@ -85,22 +102,156 @@
 const PERSONAS = ["Mihai Valentin","Darío","José Luis"];
 const SIN = "Sin asignar";
 const KEY = "kanban_app_gastos_v1";
+// Tablero inicial = estado del proyecto a 01/12/2026 (el mismo que tablero.json)
 const INICIAL = [
-  {t:"Repartir roles (PO, SM, Devs)", who:"Mihai Valentin", col:"done", v:"Paso 1"},
-  {t:"Brainstorming: 5 historias de usuario", who:"Mihai Valentin", col:"done", v:"Paso 2"},
-  {t:"Crear el tablero Kanban", who:"José Luis", col:"done", v:"Paso 3"},
-  {t:"Subir Excel/CSV y listar movimientos", who:"Mihai Valentin", col:"done", v:"v0.1"},
-  {t:"Sumar gastos, ingresos y balance", who:"Darío", col:"done", v:"v0.2"},
-  {t:"Clasificar gastos por categorías con barras", who:"José Luis", col:"done", v:"v0.3"},
-  {t:"Cambiar categoría a mano + localStorage + filtro por mes", who:"Mihai Valentin", col:"done", v:"v0.4"},
-  {t:"Mini gestor: consejos de ahorro y regla 50/30/20", who:"Darío", col:"done", v:"v0.5"},
-  {t:"Instalar Git, crear repo en GitHub y primer push", who:"Darío", col:"doing", v:"Paso 4"},
-  {t:"Gráfico de quesito (donut) por categorías", who:SIN, col:"todo", v:"v0.6"},
-  {t:"Gráfico de evolución mes a mes", who:SIN, col:"todo", v:"v0.7"},
-  {t:"Añadir palabras clave propias a cada categoría", who:SIN, col:"todo", v:"v0.8"},
-  {t:"Exportar el resumen a PDF / imprimir", who:SIN, col:"todo", v:"v0.9"},
-  {t:"Modo oscuro y repaso de colores", who:SIN, col:"todo", v:"v1.0"},
-].map((c,i) => ({...c, id: "c"+i}));
+  {
+    "t": "Repartir roles (PO, SM, Devs)",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "Paso 1",
+    "id": "c0"
+  },
+  {
+    "t": "Brainstorming: 5 historias de usuario",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "Paso 2",
+    "id": "c1"
+  },
+  {
+    "t": "Crear el tablero Kanban",
+    "who": "José Luis",
+    "col": "done",
+    "v": "Paso 3",
+    "id": "c2"
+  },
+  {
+    "t": "Subir Excel/CSV y listar movimientos",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v0.1",
+    "id": "c3"
+  },
+  {
+    "t": "Sumar gastos, ingresos y balance",
+    "who": "Darío",
+    "col": "done",
+    "v": "v0.2",
+    "id": "c4"
+  },
+  {
+    "t": "Clasificar gastos por categorías con barras",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v0.3",
+    "id": "c5"
+  },
+  {
+    "t": "Cambiar categoría a mano + localStorage + filtro por mes",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v0.4",
+    "id": "c6"
+  },
+  {
+    "t": "Mini gestor: consejos de ahorro y regla 50/30/20",
+    "who": "Darío",
+    "col": "done",
+    "v": "v0.5",
+    "id": "c7"
+  },
+  {
+    "t": "Instalar Git, crear repo en GitHub y primer push",
+    "who": "Darío",
+    "col": "done",
+    "v": "Paso 4",
+    "id": "c8"
+  },
+  {
+    "t": "Gráfico de quesito (donut) por categorías",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v0.6",
+    "id": "c9"
+  },
+  {
+    "t": "Gráfico de evolución mes a mes",
+    "who": "Darío",
+    "col": "done",
+    "v": "v0.7",
+    "id": "c10"
+  },
+  {
+    "t": "Añadir palabras clave propias a cada categoría",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v0.8",
+    "id": "c11"
+  },
+  {
+    "t": "Exportar el resumen a PDF / imprimir",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v0.9",
+    "id": "c12"
+  },
+  {
+    "t": "Modo oscuro y repaso de colores",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v1.0",
+    "id": "c13"
+  },
+  {
+    "t": "Botón de datos de ejemplo para probar y para la demo",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v1.1",
+    "id": "c14"
+  },
+  {
+    "t": "Presupuesto mensual por categoría con avisos",
+    "who": "Darío",
+    "col": "done",
+    "v": "v1.2",
+    "id": "c15"
+  },
+  {
+    "t": "Dónde más gastas, media diaria, previsión de fin de mes y ordenar tabla",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v1.3",
+    "id": "c16"
+  },
+  {
+    "t": "Subir varios archivos a la vez sin duplicados",
+    "who": "Darío",
+    "col": "done",
+    "v": "v1.4",
+    "id": "c17"
+  },
+  {
+    "t": "Recordar mis datos en el navegador (opcional)",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v1.5",
+    "id": "c18"
+  },
+  {
+    "t": "¿Qué días gastas más? (gasto por día de la semana)",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v1.6",
+    "id": "c19"
+  },
+  {
+    "t": "Kanban: modo oscuro y tablero inicial al día",
+    "who": "José Luis",
+    "col": "done",
+    "v": "v1.7",
+    "id": "c20"
+  }
+];
 
 let tareas = cargar();
 const $ = s => document.querySelector(s);
@@ -239,6 +390,14 @@ $("#fileIn").onchange = async e => {
 $("#reset").onclick = () => {
   if (confirm("¿Volver al tablero inicial? Se perderán los cambios no exportados.")) { tareas = structuredClone(INICIAL); guardar(); pintar(); }
 };
+
+// Modo oscuro (comparte la preferencia con la app)
+function etiquetaTema(){ $("#tema").textContent = document.documentElement.dataset.theme === "dark" ? "☀️ Modo claro" : "🌙 Modo oscuro"; }
+$("#tema").onclick = () => {
+  const nuevo = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = nuevo; localStorage.setItem("gastos_tema", nuevo); etiquetaTema();
+};
+etiquetaTema();
 
 pintar();
 </script>
