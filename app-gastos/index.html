@@ -135,6 +135,15 @@
   details{margin-top:14px;font-size:13px} summary{cursor:pointer;color:var(--accent)}
   .serie{margin-top:8px;color:var(--muted);line-height:1.6} .serie b{color:var(--txt)}
   @media (max-width:700px){.reglas{grid-template-columns:1fr}}
+  /* v1.2 · Presupuestos */
+  .sub3{font-size:13px;margin:18px 0 8px} .sub3 span{font-weight:400;color:var(--muted)}
+  .presu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+  .presu label{display:flex;align-items:center;gap:6px;font-size:13px;justify-content:space-between}
+  .presu input{width:80px;text-align:right}
+  .presuTxt{display:block;font-size:11px;color:var(--muted);margin:2px 0 0 18px}
+  .presuTxt.neg{color:var(--red);font-weight:600} .presuTxt.warn{color:var(--yellow);font-weight:600}
+  .bar{position:relative}
+  .bar .lim{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--txt);opacity:.6;border-radius:1px}
   /* v0.7 · Evolución mes a mes */
   .evo svg{width:100%;height:auto;display:block}
   .evo .grupo{cursor:pointer}
@@ -251,6 +260,8 @@
         <div><h3>Mis palabras clave</h3><ul id="rLista"></ul></div>
         <div><h3>Cambios hechos a mano</h3><ul id="mLista"></ul></div>
       </div>
+      <h3 class="sub3">🎯 Presupuesto mensual por categoría <span>(déjalo vacío si no quieres límite)</span></h3>
+      <div id="presuGrid" class="presu"></div>
       <details><summary>Ver las palabras clave que vienen de serie</summary><div id="rSerie" class="serie"></div></details>
       <div class="note">Tus reglas mandan sobre las de serie y se guardan en este navegador.</div>
     </div>
@@ -494,14 +505,18 @@ function pintar(){
   const porCat = {};
   for (const m of gastos) porCat[m.cat] = (porCat[m.cat] || 0) - m.importe;
   const orden = Object.entries(porCat).sort((a,b) => b[1] - a[1]);
-  const max = orden.length ? orden[0][1] : 1;
-  $("cats").innerHTML = orden.map(([c,v]) => `
+  const nMeses = Math.max(1, new Set(ms.map(m => claveMes(m.fecha)).filter(Boolean)).size);
+  const limite = c => presu[c] > 0 ? presu[c] * nMeses : 0;     // v1.2: presupuesto del periodo
+  const max = orden.length ? Math.max(orden[0][1], ...orden.map(([c]) => limite(c))) : 1;
+  $("cats").innerHTML = orden.map(([c,v]) => {
+    const lim = limite(c), p = lim ? v / lim : 0;
+    return `
     <div class="cat ${filtroCat===c?"sel":""}" data-cat="${esc(c)}">
-      <div><span class="dot" style="background:${color(c)}"></span>${esc(c)}</div>
-      <div class="bar"><div style="width:${(v/max*100).toFixed(1)}%;background:${color(c)}"></div></div>
+      <div><span class="dot" style="background:${color(c)}"></span>${esc(c)}${lim ? `<small class="presuTxt ${p>1?"neg":p>.85?"warn":""}">${(p*100).toFixed(0)}% de ${fmtEur(lim)}${p>1?" ⚠️":""}</small>` : ""}</div>
+      <div class="bar"><div style="width:${(v/max*100).toFixed(1)}%;background:${color(c)}"></div>${lim ? `<span class="lim" style="left:${(lim/max*100).toFixed(1)}%" title="Presupuesto: ${fmtEur(lim)}"></span>` : ""}</div>
       <div class="amt">${fmtEur(v)}</div>
       <div class="pct">${(v/totalG*100).toFixed(0)}%</div>
-    </div>`).join("") || `<div class="note">No hay gastos en este periodo.</div>`;
+    </div>`; }).join("") || `<div class="note">No hay gastos en este periodo.</div>`;
   pintarDonut(orden, totalG);
   pintarEvolucion();
   document.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => {
@@ -644,6 +659,17 @@ function pintarGestor(ms, gastos, totalI, totalG, porCat){
         ocio > 0 ? `Recortando un ${Math.min(100, falta/ocio*100).toFixed(0)}% en restaurantes, ocio y compras (${fmtEur(ocio)}/mes) lo conseguirías.` : `Revisa tus gastos fijos para encontrar ese margen.`);
     }
   }
+
+  // 2b. Presupuestos por categoría (v1.2)
+  const pasados = [], cerca = [];
+  for (const [c, lim1] of Object.entries(presu)) {
+    if (!(lim1 > 0)) continue;
+    const lim = lim1 * nMeses, v = cat(c);
+    if (v > lim) pasados.push(`${c} (${fmtEur(v)} de ${fmtEur(lim)})`);
+    else if (v > lim * 0.85) cerca.push(`${c} (${(v/lim*100).toFixed(0)}%)`);
+  }
+  if (pasados.length) add("mal","🎯",`Te has pasado del presupuesto en ${pasados.length} categoría${pasados.length>1?"s":""}`, pasados.join(" · ") + ".");
+  if (cerca.length) add("aviso","🎯","Estás cerca del límite de tu presupuesto", cerca.join(" · ") + ". Frena un poco en lo que queda de mes.");
 
   // 3. Restaurantes vs supermercado
   const rest = cat("Restaurantes y comida fuera"), super_ = cat("Supermercado");
@@ -869,6 +895,23 @@ $("btnExcel").onclick = () => {
 
 // ---------- v0.8 · Panel "Mis reglas" ----------
 function guardarPropias(){ localStorage.setItem(PROPIAS_KEY, JSON.stringify(propias)); }
+
+// ---------- v1.2 · Presupuestos mensuales por categoría ----------
+const PRESU_KEY = "gastos_presupuestos";
+var presu = JSON.parse(localStorage.getItem(PRESU_KEY) || "{}");
+function pintarPresu(){
+  $("presuGrid").innerHTML = NOMBRES.filter(c => c !== NO_CONTAR).map(c => `
+    <label><span><span class="dot" style="background:${color(c)}"></span>${esc(c)}</span>
+      <span><input type="number" min="0" step="10" data-presu="${esc(c)}" value="${presu[c] || ""}" placeholder="—"> €</span></label>`).join("");
+  document.querySelectorAll("[data-presu]").forEach(i => i.onchange = () => {
+    const v = parseFloat(i.value);
+    if (v > 0) presu[i.dataset.presu] = v; else delete presu[i.dataset.presu];
+    localStorage.setItem(PRESU_KEY, JSON.stringify(presu));
+    if (movs.length) pintar();
+  });
+}
+pintarPresu();
+
 function pintarReglas(){
   $("rCat").innerHTML = NOMBRES.filter(c => c !== OTROS).map(c => `<option>${esc(c)}</option>`).join("");
   $("rLista").innerHTML = propias.length
