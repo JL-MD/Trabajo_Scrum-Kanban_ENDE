@@ -112,6 +112,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v1.1 | Botón «Probar con datos de ejemplo» (sirve para la demo sin enseñar datos reales) | ✅ Hecho |
 | v1.2 | Presupuesto mensual por categoría: marca en la barra y avisos si te pasas o estás cerca | ✅ Hecho |
 | v1.3 | «Dónde más gastas» (top comercios), gasto medio al día, previsión de fin de mes y ordenar la tabla | ✅ Hecho |
+| v1.4 | Subir varios archivos a la vez (varios meses o cuentas) sin contar dos veces los repetidos | ✅ Hecho |
 
 > ❌ **Error típico:** pedir a la IA "hazme la app completa con gráficos, login y todo". Saldría un código gigante que no sabríamos arreglar.
 > ✅ **Forma correcta:** micro-fases de 30 min, y un commit al terminar cada una.
