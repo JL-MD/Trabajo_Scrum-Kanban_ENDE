@@ -5,7 +5,6 @@
 >
 > Equipo: Mihai Valentin (PO) · Darío (SM de bloqueos) · José Luis (SM de avance) · los tres, developers.
 > Los datos salen del historial de Git, del tablero Kanban y de los documentos del repositorio.
-> Las líneas «Notas del equipo» son para que cada uno añada lo que recuerde de esa sesión.
 
 ## Resumen
 
@@ -48,8 +47,6 @@
 - Acordamos trabajar en **micro-fases**: una función pequeña, probarla y hacer commit.
 - El tablero impide tener 2 tareas a la vez en HACIENDO (límite WIP).
 
-**Notas del equipo:** _[añadid aquí lo que recordéis de esta sesión]_
-
 ---
 
 ## Sesión 2 · Miércoles 25/11/2026 · Sprint 1
@@ -73,8 +70,6 @@
 - Unimos los dos historiales sin borrar nada del compañero y respetamos su estructura de carpetas.
 - Pusimos en `SCRUM.md` los comandos exactos: `git clone` la primera vez y `git pull` antes de cada clase.
 - El `.gitignore` evita subir los Excel del banco.
-
-**Notas del equipo:** _[añadid aquí lo que recordéis de esta sesión]_
 
 ---
 
@@ -106,23 +101,28 @@
   - Las tareas nuevas, del tamaño de una micro-fase de unos 30 minutos.
 - Corregimos el buscador en el móvil.
 
-**Notas del equipo:** _[añadid aquí lo que recordéis de esta sesión]_
-
 ---
 
-## Sesión 4 · Viernes 04/12/2026 · Sprint 2 (revisión)
+## Sesión 4 · Viernes 04/12/2026 · Sprint 2 (revisión) · PREVISTA
+
+> Esta sesión todavía no ha ocurrido. Aquí está lo planificado; después de la clase se cambia por lo que pase de verdad.
 
 **Fase:** revisión del incremento (Weekly / demo) y planificación del siguiente sprint.
 
-### Qué hicimos
-- _[Demo con la web funcionando, según `DEMO.md`]_
-- _[Las 3 tareas que eligió el PO para el backlog del siguiente sprint]_
+### Qué vamos a hacer
+- **Revisión del sprint (Weekly):** demo de 15 minutos con la web funcionando y los datos de ejemplo, siguiendo `DEMO.md`. Mihai Valentin enseña los totales, Darío los gráficos y José Luis el mini gestor y las reglas.
+- **Retrospectiva:** repasar en este diario qué nos frenó en el Sprint 2 y si se cumplen los acuerdos de la sesión 3.
+- **Planificación del Sprint 3:** el PO elige 3 tareas del tamaño de una micro-fase y las pone en POR HACER, cada una con su responsable. Candidatas:
+  - comparar dos meses lado a lado;
+  - crear categorías nuevas desde la web;
+  - avisos de recibos que suben de precio.
 
-### Qué nos frenó
-- _[completar]_
+### Riesgos que vemos
+- Que la demo pase de 15 minutos. Hay que ensayarla con cronómetro.
+- Que alguien no haya hecho `git pull` y tenga una versión antigua. Antes de empezar, doble clic en `actualizar.cmd`.
 
-### Qué mejoramos
-- _[completar]_
+### Qué nos frenó · Qué mejoramos
+- _Se rellena después de la sesión._
 
 ---
 

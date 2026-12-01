@@ -62,6 +62,6 @@ Desde el principio: micro-fases pequeñas con su commit, una Daily en cada clase
 ## Antes de exponer
 
 - [ ] Doble clic en `actualizar.cmd`, o `git pull`.
-- [ ] Completar las «Notas del equipo» de cada sesión en `DIARIO.md`, con lo que recordéis cada uno.
+- [ ] Después del viernes, cambiar la sesión 4 de `DIARIO.md` por lo que pase de verdad.
 - [ ] Ensayar con cronómetro: que no pase de 10 minutos.
 - [ ] Tener la web abierta (`app-gastos/index.html`) por si el profesor pide verla funcionando.
