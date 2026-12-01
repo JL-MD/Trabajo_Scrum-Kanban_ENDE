@@ -104,7 +104,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v0.3 | Clasificar cada gasto en una categoría por palabras clave y mostrar barras | ✅ Hecho |
 | v0.4 | Cambiar la categoría a mano y guardarla en `localStorage`. Filtro por mes | ✅ Hecho |
 | v0.5 | Mini gestor: consejos de ahorro, regla 50/30/20 y objetivo de ahorro | ✅ Hecho |
-| v0.6 | Gráfico de quesito (donut) por categorías | 🔄 Haciendo (José Luis) |
+| v0.6 | Gráfico de quesito (donut) por categorías | ✅ Hecho |
 | v0.7 | Gráfico de evolución mes a mes | ⬜ Por hacer |
 | v0.8 | Añadir palabras clave propias a cada categoría desde la web | ⬜ Por hacer |
 | v0.9 | Exportar el resumen a PDF / imprimir | ⬜ Por hacer |
