@@ -135,6 +135,16 @@
   details{margin-top:14px;font-size:13px} summary{cursor:pointer;color:var(--accent)}
   .serie{margin-top:8px;color:var(--muted);line-height:1.6} .serie b{color:var(--txt)}
   @media (max-width:700px){.reglas{grid-template-columns:1fr}}
+  /* v1.3 · Dónde más gastas + ordenar tabla */
+  .topRow{display:grid;grid-template-columns:24px 190px 1fr 190px 100px;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer;font-size:14px}
+  .topRow:hover{background:var(--hover)}
+  .topRow .rank{color:var(--muted);font-weight:600;text-align:center}
+  .topRow .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topRow .veces{color:var(--muted);font-size:12px;text-align:right}
+  .topRow .amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  @media (max-width:700px){.topRow{grid-template-columns:22px 1fr 90px}.topRow .bar,.topRow .veces{display:none}}
+  th.ord{cursor:pointer;user-select:none} th.ord:hover{color:var(--txt)}
+  th.ord::after{content:attr(data-dir);margin-left:4px}
   /* v1.2 · Presupuestos */
   .sub3{font-size:13px;margin:18px 0 8px} .sub3 span{font-weight:400;color:var(--muted)}
   .presu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
@@ -193,6 +203,7 @@
       <div class="kpi"><div class="l">Gastos</div><div class="v neg" id="kGastos">–</div></div>
       <div class="kpi"><div class="l">Ingresos</div><div class="v pos" id="kIngresos">–</div></div>
       <div class="kpi"><div class="l">Balance</div><div class="v" id="kBalance">–</div></div>
+      <div class="kpi"><div class="l">Gasto medio al día</div><div class="v" id="kDia">–</div></div>
       <div class="kpi"><div class="l">Movimientos</div><div class="v" id="kNum">–</div></div>
     </div>
 
@@ -219,6 +230,12 @@
     </div>
 
     <div class="card">
+      <h2>🏪 Dónde más gastas</h2>
+      <div id="top"></div>
+      <div class="note">Agrupado por comercio. Haz clic en uno para ver todas sus compras.</div>
+    </div>
+
+    <div class="card">
       <h2>📈 Evolución mes a mes</h2>
       <div class="evo" id="evo"></div>
       <div class="legend" id="evoLegend"></div>
@@ -240,7 +257,7 @@
       </div>
       <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th style="text-align:right">Importe</th></tr></thead>
+        <thead><tr><th class="ord" data-sort="fecha" data-dir="▼">Fecha</th><th class="ord" data-sort="concepto">Concepto</th><th>Categoría</th><th class="ord" data-sort="importe" style="text-align:right">Importe</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table>
       </div>
@@ -363,7 +380,7 @@ const claveMes = d => d ? d.getFullYear() + "-" + String(d.getMonth()+1).padStar
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
 // ---------- Estado ----------
-let filas = [], cabecera = [], movs = [], filtroCat = null;
+let filas = [], cabecera = [], movs = [], filtroCat = null, filtroCom = null;
 const $ = id => document.getElementById(id);
 
 // ---------- Carga del archivo ----------
@@ -501,6 +518,9 @@ function pintar(){
   $("kBalance").textContent = fmtEur(bal);
   $("kBalance").className = "v " + (bal >= 0 ? "pos" : "neg");
   $("kNum").textContent = ms.length;
+  const dias = diasPeriodo(ms);
+  $("kDia").textContent = dias ? fmtEur(totalG / dias) : "–";
+  pintarTop(gastos);
 
   const porCat = {};
   for (const m of gastos) porCat[m.cat] = (porCat[m.cat] || 0) - m.importe;
@@ -520,7 +540,7 @@ function pintar(){
   pintarDonut(orden, totalG);
   pintarEvolucion();
   document.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => {
-    filtroCat = filtroCat === el.dataset.cat ? null : el.dataset.cat; pintar();
+    filtroCom = null; filtroCat = filtroCat === el.dataset.cat ? null : el.dataset.cat; pintar();
   });
   const excl = todos.filter(m => m.cat === NO_CONTAR);
   $("exclNote").innerHTML = excl.length
@@ -660,6 +680,17 @@ function pintarGestor(ms, gastos, totalI, totalG, porCat){
     }
   }
 
+  // 2a. Previsión de fin de mes (v1.3): solo si estás viendo el mes en curso
+  const mesSel = $("fMes").value, h = hoyCorto();
+  if (mesSel && mesSel === claveMes(h) && h.getDate() >= 5) {
+    const dim = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
+    const prev = totalG / h.getDate() * dim;
+    if (totalI > 0 && prev > totalI)
+      add("aviso","📅",`A este ritmo acabarás el mes gastando unos ${fmtEur(prev)}`,`Es más de lo que has ingresado (${fmtEur(totalI)}). Te quedan ${dim - h.getDate()} días: intenta no pasar de ${fmtEur(Math.max(0, (totalI - totalG) / (dim - h.getDate() || 1)))} al día.`);
+    else
+      add("info","📅",`A este ritmo acabarás el mes gastando unos ${fmtEur(prev)}`,`Llevas ${fmtEur(totalG)} en ${h.getDate()} días (${fmtEur(totalG / h.getDate())} al día).`);
+  }
+
   // 2b. Presupuestos por categoría (v1.2)
   const pasados = [], cerca = [];
   for (const [c, lim1] of Object.entries(presu)) {
@@ -793,10 +824,12 @@ function pintarTabla(todos){
   if (tipo === "gastos") lista = lista.filter(m => m.importe < 0 && m.cat !== NO_CONTAR);
   if (tipo === "ingresos") lista = lista.filter(m => m.importe > 0 && m.cat !== NO_CONTAR);
   if (filtroCat) lista = lista.filter(m => m.cat === filtroCat);
+  if (filtroCom) lista = lista.filter(m => comercio(m.concepto) === filtroCom);
   if (q) lista = lista.filter(m => norm(m.concepto).includes(q));
   lista = [...lista].sort(ordenTabla);
   const titulo = {gastos:"Gastos", ingresos:"Ingresos", todos:"Movimientos"}[tipo];
-  $("listTitle").textContent = `${filtroCat || titulo} (${lista.length})`;
+  const nomCom = filtroCom && filtroCom.replace(/\b\w/g, l => l.toUpperCase());
+  $("listTitle").textContent = `${filtroCat || nomCom || titulo} (${lista.length})`;
   const opciones = (lista_, sel) => lista_.map(c => `<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
   $("tbody").innerHTML = lista.map(m => `
     <tr class="${m.cat===NO_CONTAR?"excl":""}">
@@ -812,7 +845,57 @@ function pintarTabla(todos){
     recategorizar();
   });
 }
-function ordenTabla(a, b){ return (b.fecha||0) - (a.fecha||0); }
+// v1.3 · Ordenar la tabla haciendo clic en la cabecera
+let ordenT = {k: "fecha", dir: -1};
+function ordenTabla(a, b){
+  const v = m => ordenT.k === "fecha" ? +(m.fecha || 0) : ordenT.k === "importe" ? Math.abs(m.importe) : norm(m.concepto);
+  const x = v(a), y = v(b);
+  return (x < y ? -1 : x > y ? 1 : 0) * ordenT.dir;
+}
+document.querySelectorAll("th.ord").forEach(th => th.onclick = () => {
+  ordenT = ordenT.k === th.dataset.sort ? {k: ordenT.k, dir: -ordenT.dir} : {k: th.dataset.sort, dir: th.dataset.sort === "concepto" ? 1 : -1};
+  document.querySelectorAll("th.ord").forEach(t => t.dataset.dir = t === th ? (ordenT.dir > 0 ? "▲" : "▼") : "");
+  pintar();
+});
+
+// ---------- v1.3 · Días del periodo, top comercios ----------
+const hoyCorto = () => { const h = new Date(); return new Date(h.getFullYear(), h.getMonth(), h.getDate()); };
+function diasPeriodo(ms){
+  const mes = $("fMes").value;
+  if (mes) {
+    const [y, m] = mes.split("-").map(Number), dim = new Date(y, m, 0).getDate(), h = hoyCorto();
+    return (h.getFullYear() === y && h.getMonth() === m - 1) ? h.getDate() : dim;
+  }
+  const fs = ms.map(m => +m.fecha).filter(Boolean);
+  return fs.length ? Math.round((Math.max(...fs) - Math.min(...fs)) / 864e5) + 1 : 0;
+}
+const RUIDO = new Set(["a","al","por","para","cuenta","compra","compras","pago","pagos","tarjeta","tpv","recibo","cargo","adeudo","en","de","del","la","el","con","ref","sl","sa","s.l.","s.a.","op","operacion","movil","contactless","apple","pay"]);
+function comercio(concepto){
+  const pals = norm(concepto).replace(/[^a-z0-9ñ&. ]/g, " ").split(" ").filter(p => p && !RUIDO.has(p) && !/\d/.test(p));
+  return pals.slice(0, 2).join(" ") || norm(concepto);
+}
+function pintarTop(gastos){
+  const g = {};
+  for (const m of gastos) {
+    const k = comercio(m.concepto);
+    g[k] ??= {k, n: 0, total: 0, cat: m.cat};
+    g[k].n++; g[k].total -= m.importe;
+  }
+  const lista = Object.values(g).sort((a,b) => b.total - a.total).slice(0, 8);
+  const max = lista[0]?.total || 1;
+  $("top").innerHTML = lista.map((c,i) => `
+    <div class="topRow" data-top="${esc(c.k)}" title="Ver sus movimientos">
+      <span class="rank">${i+1}</span>
+      <span class="nom"><span class="dot" style="background:${color(c.cat)}"></span>${esc(c.k.replace(/\b\w/g, l => l.toUpperCase()))}</span>
+      <span class="bar"><div style="width:${(c.total/max*100).toFixed(1)}%;background:${color(c.cat)}"></div></span>
+      <span class="veces">${c.n} ${c.n>1?"veces":"vez"} · ${fmtEur(c.total/c.n)} de media</span>
+      <span class="amt">${fmtEur(c.total)}</span>
+    </div>`).join("") || `<div class="note">No hay gastos en este periodo.</div>`;
+  document.querySelectorAll("[data-top]").forEach(el => el.onclick = () => {
+    filtroCat = null; filtroCom = el.dataset.top; $("tipo").value = "gastos"; $("search").value = ""; pintar();
+    $("listTitle").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
 
 // ---------- v1.1 · Datos de ejemplo (para probar la app o hacer la demo sin enseñar datos reales) ----------
 function generarEjemplo(){
@@ -939,7 +1022,7 @@ $("tipo").onchange = pintar;
 pintarReglas();
 
 $("search").oninput = pintar;
-$("showAll").onclick = () => { filtroCat = null; $("search").value = ""; pintar(); };
+$("showAll").onclick = () => { filtroCat = null; filtroCom = null; $("search").value = ""; $("tipo").value = "gastos"; pintar(); };
 </script>
 </body>
 </html>
