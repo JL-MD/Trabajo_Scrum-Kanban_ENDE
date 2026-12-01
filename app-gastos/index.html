@@ -101,6 +101,19 @@
   .donut .centro b{font-size:19px;font-variant-numeric:tabular-nums}
   .donut .centro span{font-size:12px;color:var(--muted);line-height:1.3}
   @media (max-width:700px){.catwrap{grid-template-columns:1fr}}
+  /* v0.8 · Mis reglas */
+  tr.excl td{opacity:.5}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+  .reglas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+  .reglas h3{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+  .reglas ul{list-style:none;padding:0;margin:0;font-size:14px}
+  .reglas li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  button.x{border:none;background:none;color:var(--muted);padding:0 6px;margin-left:auto}
+  button.x:hover{color:var(--red);background:none}
+  details{margin-top:14px;font-size:13px} summary{cursor:pointer;color:var(--accent)}
+  .serie{margin-top:8px;color:var(--muted);line-height:1.6} .serie b{color:var(--txt)}
+  @media (max-width:700px){.reglas{grid-template-columns:1fr}}
   /* v0.7 · Evolución mes a mes */
   .evo svg{width:100%;height:auto;display:block}
   .evo .grupo{cursor:pointer}
@@ -163,6 +176,7 @@
         <div id="cats"></div>
       </div>
       <div class="note">Haz clic en una categoría (o en su trozo del quesito) para ver sus movimientos.</div>
+      <div class="note" id="exclNote"></div>
     </div>
 
     <div class="card">
@@ -176,6 +190,11 @@
       <div class="row">
         <h2 id="listTitle">Todos los gastos</h2>
         <div style="display:flex;gap:8px">
+          <select id="tipo" aria-label="Tipo de movimiento">
+            <option value="gastos">Gastos</option>
+            <option value="ingresos">Ingresos</option>
+            <option value="todos">Todos</option>
+          </select>
           <input id="search" placeholder="Buscar concepto…">
           <button id="showAll">Ver todos</button>
         </div>
@@ -186,7 +205,24 @@
         <tbody id="tbody"></tbody>
       </table>
       </div>
-      <div class="note">Si cambias la categoría de un movimiento, se recordará para todos los movimientos con ese mismo concepto (se guarda en este navegador).</div>
+      <div class="note">Si cambias la categoría de un movimiento, se recordará para todos los movimientos con ese mismo concepto (se guarda en este navegador). Usa «No contar» para traspasos entre tus propias cuentas o devoluciones.</div>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Mis reglas</h2>
+      <div class="map" style="align-items:center">
+        <span style="color:var(--muted)">Si el concepto contiene</span>
+        <input id="rKw" placeholder="ej. gasolinera pepe" style="min-width:180px">
+        <span style="color:var(--muted)">→</span>
+        <select id="rCat" aria-label="Categoría de la regla"></select>
+        <button id="rAdd" class="primary">Añadir regla</button>
+      </div>
+      <div class="reglas">
+        <div><h3>Mis palabras clave</h3><ul id="rLista"></ul></div>
+        <div><h3>Cambios hechos a mano</h3><ul id="mLista"></ul></div>
+      </div>
+      <details><summary>Ver las palabras clave que vienen de serie</summary><div id="rSerie" class="serie"></div></details>
+      <div class="note">Tus reglas mandan sobre las de serie y se guardan en este navegador.</div>
     </div>
   </div>
 </div>
@@ -210,8 +246,10 @@ const CATEGORIAS = {
 };
 const OTROS = "Otros";
 const COLORES = ["#3b6fe0","#e0793b","#2e9e5b","#c2416b","#8a5cd6","#d6a52e","#2aa3b8","#7b8a3a","#d65c5c","#5c6fd6","#9c6b4a","#4a9c8a","#b85cb0","#8a8f9c"];
-const NOMBRES = [...Object.keys(CATEGORIAS), OTROS];
-const color = c => COLORES[NOMBRES.indexOf(c) % COLORES.length];
+const NO_CONTAR = "No contar";   // v0.8: traspasos entre tus cuentas, devoluciones… no se suman
+const INGRESO = "Ingreso";
+const NOMBRES = [...Object.keys(CATEGORIAS), OTROS, NO_CONTAR];
+const color = c => c === NO_CONTAR ? "#9aa0ab" : COLORES[NOMBRES.indexOf(c) % COLORES.length];
 
 const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -228,11 +266,26 @@ REGLAS.sort((a,b) => ORDEN.indexOf(a.cat) - ORDEN.indexOf(b.cat));
 const MANUAL_KEY = "gastos_categorias_manual";
 let manual = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}");
 
+// v0.8 · Palabras clave propias: [{kw, cat}] guardadas en el navegador. Tienen prioridad sobre las de serie.
+const PROPIAS_KEY = "gastos_reglas_propias";
+let propias = JSON.parse(localStorage.getItem(PROPIAS_KEY) || "[]");
+
 function categorizar(concepto){
   const n = norm(concepto);
   if (manual[n]) return manual[n];
+  for (const r of propias) if (n.includes(norm(r.kw))) return r.cat;
   for (const r of REGLAS) if (r.re.test(n)) return r.cat;
   return OTROS;
+}
+// Los ingresos son "Ingreso" salvo que los marques como "No contar"
+function catDe(concepto, importe){
+  const c = categorizar(concepto);
+  return importe < 0 ? (c === INGRESO ? OTROS : c) : (c === NO_CONTAR ? NO_CONTAR : INGRESO);
+}
+function recategorizar(){
+  movs.forEach(m => m.cat = catDe(m.concepto, m.importe));
+  if (movs.length) pintar();
+  pintarReglas();
 }
 
 // ---------- Utilidades de parseo ----------
@@ -374,7 +427,7 @@ function construirMovs(){
     if (isNaN(imp) || imp === 0) continue;
     const concepto = String(r[iC] ?? "").trim();
     const fecha = parseFecha(r[iF]);
-    movs.push({ fecha, concepto, importe: imp, cat: imp < 0 ? categorizar(concepto) : "Ingreso" });
+    movs.push({ fecha, concepto, importe: imp, cat: catDe(concepto, imp) });
   }
   // Selector de mes
   const meses = [...new Set(movs.map(m => claveMes(m.fecha)).filter(Boolean))].sort().reverse();
@@ -395,7 +448,8 @@ function movsFiltrados(){
 }
 
 function pintar(){
-  const ms = movsFiltrados();
+  const todos = movsFiltrados();
+  const ms = todos.filter(m => m.cat !== NO_CONTAR);       // lo marcado "No contar" no suma
   const gastos = ms.filter(m => m.importe < 0);
   const totalG = gastos.reduce((a,m) => a - m.importe, 0);
   const totalI = ms.filter(m => m.importe > 0).reduce((a,m) => a + m.importe, 0);
@@ -422,7 +476,12 @@ function pintar(){
   document.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => {
     filtroCat = filtroCat === el.dataset.cat ? null : el.dataset.cat; pintar();
   });
-  pintarTabla(gastos);
+  const excl = todos.filter(m => m.cat === NO_CONTAR);
+  $("exclNote").innerHTML = excl.length
+    ? `🚫 ${excl.length} movimiento${excl.length>1?"s":""} marcado${excl.length>1?"s":""} como «No contar» (${fmtEur(excl.reduce((a,m)=>a+Math.abs(m.importe),0))}) no se suma${excl.length>1?"n":""} en los totales. <a href="#" id="verExcl">Ver</a>`
+    : "";
+  if ($("verExcl")) $("verExcl").onclick = e => { e.preventDefault(); filtroCat = NO_CONTAR; $("tipo").value = "todos"; pintar(); };
+  pintarTabla(todos);
   pintarGestor(ms, gastos, totalI, totalG, porCat);
 }
 
@@ -511,7 +570,7 @@ function pintarEvolucion(){
 }
 
 // Movimientos que cuentan para los cálculos (en la v0.8 se excluyen los marcados "No contar")
-function movsContables(){ return movs; }
+function movsContables(){ return movs.filter(m => m.cat !== NO_CONTAR); }
 
 // ---------- Mini gestor ----------
 const NECESIDADES = ["Supermercado","Hogar y facturas","Transporte","Salud y cuidado","Educación","Comisiones e impuestos"];
@@ -671,28 +730,60 @@ etiquetaTema();
 $("objetivo").value = localStorage.getItem(OBJ_KEY) || "";
 $("objetivo").oninput = () => { localStorage.setItem(OBJ_KEY, $("objetivo").value); if (movs.length) pintar(); };
 
-function pintarTabla(gastos){
-  const q = norm($("search").value);
-  let lista = gastos;
+function pintarTabla(todos){
+  const q = norm($("search").value), tipo = $("tipo").value;
+  let lista = todos;
+  if (tipo === "gastos") lista = lista.filter(m => m.importe < 0 && m.cat !== NO_CONTAR);
+  if (tipo === "ingresos") lista = lista.filter(m => m.importe > 0 && m.cat !== NO_CONTAR);
   if (filtroCat) lista = lista.filter(m => m.cat === filtroCat);
   if (q) lista = lista.filter(m => norm(m.concepto).includes(q));
-  lista = [...lista].sort((a,b) => (b.fecha||0) - (a.fecha||0));
-  $("listTitle").textContent = filtroCat ? `${filtroCat} (${lista.length})` : `Todos los gastos (${lista.length})`;
-  const opts = NOMBRES.map(c => `<option>${esc(c)}</option>`).join("");
+  lista = [...lista].sort(ordenTabla);
+  const titulo = {gastos:"Gastos", ingresos:"Ingresos", todos:"Movimientos"}[tipo];
+  $("listTitle").textContent = `${filtroCat || titulo} (${lista.length})`;
+  const opciones = (lista_, sel) => lista_.map(c => `<option ${c===sel?"selected":""}>${esc(c)}</option>`).join("");
   $("tbody").innerHTML = lista.map(m => `
-    <tr>
+    <tr class="${m.cat===NO_CONTAR?"excl":""}">
       <td>${fmtFecha(m.fecha)}</td>
       <td>${esc(m.concepto)}</td>
-      <td><select data-c="${esc(m.concepto)}">${opts.replace(`<option>${esc(m.cat)}</option>`, `<option selected>${esc(m.cat)}</option>`)}</select></td>
-      <td class="n neg">${fmtEur(m.importe)}</td>
-    </tr>`).join("");
+      <td><select data-c="${esc(m.concepto)}" aria-label="Categoría">${m.importe < 0 ? opciones(NOMBRES, m.cat) : opciones([INGRESO, NO_CONTAR], m.cat)}</select></td>
+      <td class="n ${m.importe<0?"neg":"pos"}">${fmtEur(m.importe)}</td>
+    </tr>`).join("") || `<tr><td colspan="4" class="note">No hay movimientos que mostrar.</td></tr>`;
   $("tbody").querySelectorAll("select").forEach(s => s.onchange = () => {
-    manual[norm(s.dataset.c)] = s.value;
+    if (s.value === INGRESO) delete manual[norm(s.dataset.c)];
+    else manual[norm(s.dataset.c)] = s.value;
     localStorage.setItem(MANUAL_KEY, JSON.stringify(manual));
-    movs.forEach(m => { if (m.importe < 0) m.cat = categorizar(m.concepto); });
-    pintar();
+    recategorizar();
   });
 }
+function ordenTabla(a, b){ return (b.fecha||0) - (a.fecha||0); }
+
+// ---------- v0.8 · Panel "Mis reglas" ----------
+function guardarPropias(){ localStorage.setItem(PROPIAS_KEY, JSON.stringify(propias)); }
+function pintarReglas(){
+  $("rCat").innerHTML = NOMBRES.filter(c => c !== OTROS).map(c => `<option>${esc(c)}</option>`).join("");
+  $("rLista").innerHTML = propias.length
+    ? propias.map((r,i) => `<li>Si el concepto contiene <b>«${esc(r.kw)}»</b> → <span class="dot" style="background:${color(r.cat)}"></span>${esc(r.cat)} <button class="x" data-rp="${i}" title="Borrar regla">✕</button></li>`).join("")
+    : `<li class="note">Todavía no tienes palabras clave propias.</li>`;
+  const man = Object.entries(manual);
+  $("mLista").innerHTML = man.length
+    ? man.map(([k,c]) => `<li><b>${esc(k)}</b> → ${esc(c)} <button class="x" data-rm="${esc(k)}" title="Quitar">✕</button></li>`).join("")
+    : `<li class="note">No has cambiado ninguna categoría a mano.</li>`;
+  $("rSerie").innerHTML = Object.entries(CATEGORIAS).map(([c,kws]) =>
+    `<div><span class="dot" style="background:${color(c)}"></span><b>${esc(c)}:</b> ${kws.map(esc).join(", ")}</div>`).join("");
+  document.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { propias.splice(+b.dataset.rp, 1); guardarPropias(); recategorizar(); });
+  document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { delete manual[b.dataset.rm]; localStorage.setItem(MANUAL_KEY, JSON.stringify(manual)); recategorizar(); });
+}
+function anadirRegla(){
+  const kw = $("rKw").value.trim();
+  if (norm(kw).length < 2) { $("rKw").focus(); return; }
+  propias = propias.filter(r => norm(r.kw) !== norm(kw));
+  propias.unshift({ kw, cat: $("rCat").value });
+  guardarPropias(); $("rKw").value = ""; recategorizar();
+}
+$("rAdd").onclick = anadirRegla;
+$("rKw").onkeydown = e => { if (e.key === "Enter") anadirRegla(); };
+$("tipo").onchange = pintar;
+pintarReglas();
 
 $("search").oninput = pintar;
 $("showAll").onclick = () => { filtroCat = null; $("search").value = ""; pintar(); };
