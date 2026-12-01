@@ -85,8 +85,8 @@
   },
   {
     "t": "Exportar el resumen a PDF / imprimir",
-    "who": "Sin asignar",
-    "col": "todo",
+    "who": "José Luis",
+    "col": "done",
     "v": "v0.9",
     "id": "c12"
   },

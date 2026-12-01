@@ -107,7 +107,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v0.6 | Gráfico de quesito (donut) por categorías | ✅ Hecho |
 | v0.7 | Gráfico de evolución mes a mes | ✅ Hecho |
 | v0.8 | Añadir palabras clave propias a cada categoría desde la web (+ opción «No contar») | ✅ Hecho |
-| v0.9 | Exportar el resumen a PDF / imprimir | ⬜ Por hacer |
+| v0.9 | Exportar el resumen a PDF / imprimir (+ descargar Excel clasificado) | ✅ Hecho |
 | v1.0 | Modo oscuro y repaso final de colores | ✅ Hecho |
 
 > ❌ **Error típico:** pedir a la IA "hazme la app completa con gráficos, login y todo". Saldría un código gigante que no sabríamos arreglar.
