@@ -2,20 +2,23 @@
 
 > 1º DAM · Metodologías Ágiles + IA + Control de Versiones
 > Repositorio: https://github.com/JL-MD/Trabajo_Scrum-Kanban_ENDE
-> Última actualización: 25/11/2026
+> Última actualización: 01/12/2026
 
 ---
 
 ## 1. Qué hemos hecho
 
-Una web llamada **"¿En qué me gasto el dinero?"**. Subes el Excel (o CSV) de movimientos de tu banco y la web:
+Una web llamada **"¿En qué me gasto el dinero?"**. Subes el Excel (o CSV) de movimientos de tu banco, o varios a la vez, y la web:
 
-- Te dice **en qué se te va el dinero**, agrupado por categorías (súper, restaurantes, ocio, transporte, facturas…).
-- Te muestra **gastos, ingresos y balance**, y te deja filtrar por mes.
-- Te da **consejos de ahorro** con un "mini gestor".
-- Tiene **modo oscuro**.
+- **Clasifica cada gasto** en 14 categorías (súper, restaurantes, ocio, transporte, facturas…) y lo muestra en un **gráfico de quesito** y en barras.
+- Te enseña **gastos, ingresos, balance y gasto medio al día**, con filtro por mes y un **gráfico de evolución mes a mes**.
+- Te dice **dónde más gastas** (los comercios en los que más dinero se te va).
+- Tiene un **mini gestor** que te da consejos de ahorro: regla 50/30/20, objetivo de ahorro, **presupuestos por categoría**, previsión de fin de mes, suscripciones, gastos hormiga, comisiones…
+- Te deja **crear tus propias reglas** ("si el concepto contiene X → categoría Y") y marcar movimientos como **"No contar"** (traspasos entre tus cuentas).
+- Se puede **imprimir o guardar como PDF**, y **descargar un Excel** con los movimientos ya clasificados.
+- Tiene **modo oscuro**, funciona en el **móvil** y trae **datos de ejemplo** para probarla sin usar datos reales.
 
-Todo funciona en un único `index.html`, sin servidor ni base de datos, y el Excel **no sale del ordenador**: se procesa en el navegador.
+Todo funciona en un único `index.html`, sin servidor ni base de datos. El Excel **no sale del ordenador**: se procesa en el navegador.
 
 ---
 
@@ -49,22 +52,26 @@ Todo funciona en un único `index.html`, sin servidor ni base de datos, y el Exc
 
 ---
 
-## 4. Versiones de la app
+## 4. Fase 2 (Bucle de trabajo): versiones de la app
 
-| Versión | Funcionalidad | Estado |
-|---|---|---|
-| v0.1 | Subir Excel/CSV y listar los movimientos. Detecta solo las columnas de fecha, concepto e importe | ✅ |
-| v0.2 | Totales de gastos, ingresos, balance y número de movimientos | ✅ |
-| v0.3 | Clasificación automática en 14 categorías por palabras clave, con barras y porcentajes | ✅ |
-| v0.4 | Cambiar la categoría a mano (se recuerda en el navegador) y filtro por mes | ✅ |
-| v0.5 | Mini gestor: regla 50/30/20, objetivo de ahorro y consejos automáticos (gastas más de lo que ingresas, comer fuera, suscripciones, gastos hormiga, comisiones, comparación con el mes anterior…) | ✅ |
-| v1.0 | Modo oscuro con botón 🌙/☀️ y repaso de colores (más contraste y todos los colores en un solo sitio) | ✅ |
-| v0.6 | Gráfico de quesito por categorías | 🔄 Haciendo (José Luis) |
-| v0.7 | Gráfico de evolución mes a mes | ⬜ Por hacer |
-| v0.8 | Añadir palabras clave propias a cada categoría | ⬜ Por hacer |
-| v0.9 | Exportar el resumen a PDF / imprimir | ⬜ Por hacer |
+Cada versión es una micro-fase con su propio commit. La columna "Responsable" es la persona asignada en el tablero Kanban.
 
-La v1.0 se adelantó a la v0.6–v0.9 porque el PO la priorizó.
+| Versión | Funcionalidad | Responsable | Estado |
+|---|---|---|---|
+| v0.1 | Subir Excel/CSV y listar los movimientos. Detecta solo las columnas | Mihai Valentin | ✅ |
+| v0.2 | Totales de gastos, ingresos y balance | Darío | ✅ |
+| v0.3 | Clasificación automática por palabras clave, con barras | José Luis | ✅ |
+| v0.4 | Cambiar la categoría a mano (se recuerda) y filtro por mes | Mihai Valentin | ✅ |
+| v0.5 | Mini gestor: regla 50/30/20, objetivo de ahorro y consejos | Darío | ✅ |
+| v0.6 | Gráfico de quesito por categorías (clic en un trozo para filtrar) | José Luis | ✅ |
+| v0.7 | Gráfico de evolución mes a mes (ingresos, gastos y balance) | Darío | ✅ |
+| v0.8 | Palabras clave propias, opción «No contar» y ver ingresos en la tabla | Mihai Valentin | ✅ |
+| v0.9 | Imprimir / guardar como PDF y descargar Excel clasificado | José Luis | ✅ |
+| v1.0 | Modo oscuro y repaso de colores | Mihai Valentin | ✅ |
+| v1.1 | Botón «Probar con datos de ejemplo» (para la demo) | Mihai Valentin | ✅ |
+| v1.2 | Presupuesto mensual por categoría, con avisos | Darío | ✅ |
+| v1.3 | Dónde más gastas, gasto medio al día, previsión de fin de mes y ordenar la tabla | José Luis | ✅ |
+| v1.4 | Subir varios archivos a la vez sin contar dos veces los repetidos | Darío | ✅ |
 
 ---
 
@@ -79,6 +86,18 @@ La v1.0 se adelantó a la v0.6–v0.9 porque el PO la priorizó.
 | `47d4d76` | 25/11/2026 | Mihai Valentin | Mover la app a la carpeta `app-gastos/` |
 | `e00f34d` | 25/11/2026 | Mihai Valentin | Unir el trabajo local con el de GitHub |
 | `bc864c1` | 25/11/2026 | Mihai Valentin | Paso 4 hecho y tarjeta de Git a HECHO |
+| `463d4ed` | 25/11/2026 | Mihai Valentin | Recopilatorio y v0.6 a HACIENDO |
+| `d7c56fc`, `295cd3a`, `40477f7` | 25/11/2026 | JL-MD (José Luis) | Práctica de ramas y primera pull request |
+| `8967641` | 01/12/2026 | Mihai Valentin | Limpieza del repositorio (`IntentoCommit`, `.idea/`) |
+| `e12fc3b` | 01/12/2026 | Mihai Valentin | v0.6: gráfico de quesito |
+| `deacb10` | 01/12/2026 | Mihai Valentin | v0.7: evolución mes a mes |
+| `413aef2` | 01/12/2026 | Mihai Valentin | v0.8: palabras clave propias y «No contar» |
+| `c6cae4f` | 01/12/2026 | Mihai Valentin | v0.9: imprimir/PDF y descargar Excel |
+| `b7e0e7c` | 01/12/2026 | Mihai Valentin | v1.1: datos de ejemplo |
+| `aa90eda` | 01/12/2026 | Mihai Valentin | v1.2: presupuestos por categoría |
+| `67366a4` | 01/12/2026 | Mihai Valentin | v1.3: top comercios, media diaria y previsión |
+| `1191949` | 01/12/2026 | Mihai Valentin | v1.4: varios archivos a la vez |
+| `6d5b548` | 01/12/2026 | Mihai Valentin | Ajuste del buscador en el móvil |
 
 ---
 
@@ -91,7 +110,7 @@ La v1.0 se adelantó a la v0.6–v0.9 porque el PO la priorizó.
 | `app-gastos/tablero.json` | El estado del tablero, para compartirlo (Exportar / Importar) |
 | `app-gastos/SCRUM.md` | Roles, historias, micro-fases y bucle de trabajo |
 | `app-gastos/RECOPILATORIO.md` | Este documento |
-| `.gitignore` | Evita subir los Excel del banco y archivos de configuración |
+| `.gitignore` | Evita subir los Excel del banco, `.idea/` y archivos de configuración |
 | `README.md` | Portada del repositorio |
 
 ---
@@ -100,8 +119,10 @@ La v1.0 se adelantó a la v0.6–v0.9 porque el PO la priorizó.
 
 1. Descargar el repositorio con `git clone`, o actualizarlo con `git pull`.
 2. Abrir `app-gastos/index.html` con doble clic.
-3. Arrastrar el Excel del banco. Si alguna columna no se detecta bien, se cambia en "Columnas detectadas".
-4. Revisar las categorías y los consejos del mini gestor. Si hace falta, corregir la categoría de algún gasto en la tabla.
+3. Arrastrar el Excel del banco (o varios). Para probar sin datos reales, pulsar **✨ Probar con datos de ejemplo**.
+4. Revisar las categorías, el quesito, la evolución y los consejos del mini gestor.
+5. En **⚙️ Mis reglas**: crear palabras clave propias, marcar traspasos como «No contar» y poner presupuestos por categoría.
+6. Para entregar o guardar un informe: **🖨️ Imprimir / PDF** o **⬇️ Descargar Excel**.
 
 ---
 
@@ -109,12 +130,14 @@ La v1.0 se adelantó a la v0.6–v0.9 porque el PO la priorizó.
 
 **Aprendido**
 - Repartir roles y usar el tablero para que nadie tenga dos tareas a la vez.
-- Git: `init`, `commit`, `push`, `pull` y unir nuestro trabajo con el de un compañero sin perder nada.
-- Usar la IA para programar, probando cada cambio en el navegador.
+- Git: `init`, `commit`, `push`, `pull`, ramas, pull requests y unir nuestro trabajo con el de un compañero sin perder nada.
+- Usar la IA para programar en micro-fases, probando cada cambio en el navegador antes del commit.
 
 **A mejorar**
-- Hasta la v0.5, la app se hizo en dos pasos grandes y se guardó en un solo commit. El PDF pide micro-fases de 30 minutos con un commit cada una. A partir de la v0.6 lo haremos así: una tarea, Pide → Pega → Prueba, y commit.
+- Hasta la v0.5, la app se hizo en dos pasos grandes y se guardó en un solo commit.
+- De la v0.6 a la v1.4 ya trabajamos en micro-fases: cada versión se probó en el navegador y tiene su propio commit. Aun así, se hicieron todas seguidas en la misma sesión, y los commits salen con el usuario de Git de Mihai Valentin. Lo ideal es que cada responsable haga el commit de su tarea desde su ordenador.
 
-**Siguientes pasos (Fase 2)**
+**Siguientes pasos**
 - Daily de 10 minutos al empezar cada clase.
-- Terminar la v0.6 y hacer la demo del viernes, donde el PO elige las 3 tareas siguientes.
+- Demo del viernes con el botón de datos de ejemplo. El PO elige las 3 tareas siguientes, porque ahora la columna POR HACER está vacía.
+- Ideas para el backlog: guardar el análisis para no volver a subir el Excel, gastos por día de la semana, instalar la web como app en el móvil.
