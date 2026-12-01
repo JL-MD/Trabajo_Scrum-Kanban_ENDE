@@ -40,7 +40,7 @@ Todo funciona en un único `index.html`, sin servidor ni base de datos. El Excel
 |---|---|---|---|
 | 1 · Roles | Repartir PO, SM y Devs | Roles asignados (tabla de arriba) | `SCRUM.md` |
 | 2 · Brainstorming | 3–5 frases "Como usuario, quiero…" | 5 historias de usuario | `SCRUM.md` |
-| 3 · Tablero Kanban | 3 columnas, máx. 1 tarea por persona en HACIENDO | Tablero propio en HTML. Bloquea una segunda tarea por persona y recuerda hacer commit al pasar a HECHO | `kanban.html` + `tablero.json` |
+| 3 · Tablero Kanban | 3 columnas, máx. 1 tarea por persona en HACIENDO | Tablero propio en HTML. Bloquea una segunda tarea por persona y recuerda hacer commit al pasar a HECHO | `kanban.html` + `tablero.js` |
 | 4 · Repositorio Git | Carpeta conectada con Git | Repositorio en GitHub con todo el historial | GitHub |
 
 ### Historias de usuario
@@ -76,6 +76,7 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 | v1.5 | Recordar los datos en el navegador (opcional) y botón para borrarlos | José Luis | ✅ |
 | v1.6 | ¿Qué días gastas más? (gasto por día de la semana) y aviso de fin de semana | Mihai Valentin | ✅ |
 | v1.7 | Kanban con modo oscuro, tablero inicial al día y enlace desde la app | José Luis | ✅ |
+| v1.8 | El Kanban se actualiza solo tras `git pull` (adiós a «Importar») y `actualizar.cmd` para actualizar con doble clic | Darío | ✅ |
 
 ---
 
@@ -116,7 +117,8 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 |---|---|
 | `app-gastos/index.html` | La aplicación |
 | `app-gastos/kanban.html` | El tablero Kanban |
-| `app-gastos/tablero.json` | El estado del tablero, para compartirlo (Exportar / Importar) |
+| `app-gastos/tablero.js` | El estado del tablero. Se carga solo al abrir `kanban.html` después de un `git pull` |
+| `actualizar.cmd` | Doble clic: hace `git pull` y abre la app y el tablero |
 | `app-gastos/SCRUM.md` | Roles, historias, micro-fases y bucle de trabajo |
 | `app-gastos/RECOPILATORIO.md` | Este documento |
 | `app-gastos/DEMO.md` | Guion de la demo del viernes y plantilla de la Daily |
@@ -150,5 +152,5 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 **Lo que queda (solo lo podemos hacer nosotros)**
 - Hacer la **Daily** de 10 minutos al empezar cada clase (plantilla en `DEMO.md`).
 - Hacer la **demo del viernes** siguiendo `DEMO.md` y que el PO elija las 3 tareas siguientes, porque POR HACER está vacío.
-- Que Darío y José Luis hagan `git pull` y, a partir de ahora, cada uno haga los commits de sus propias tareas.
+- Que Darío y José Luis hagan doble clic en `actualizar.cmd` (o `git pull`) y, a partir de ahora, cada uno haga los commits de sus propias tareas.
 - (Opcional) José Luis, como dueño del repositorio, puede activar GitHub Pages para tener la app online (pasos en `README.md`).

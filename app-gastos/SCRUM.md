@@ -36,7 +36,8 @@ Es el archivo **`kanban.html`** (nuestro HTML propio). Tiene las columnas **POR 
 
 - Las tarjetas se mueven arrastrándolas.
 - ⚠️ **Máximo 1 tarea en HACIENDO por persona.** El tablero no deja meter una segunda.
-- El tablero se guarda en el navegador. Para compartirlo, cada uno pulsa **Exportar** y se sube el archivo `tablero.json` a Git. El resto del equipo lo carga con **Importar**.
+- El tablero se guarda en el navegador. Para compartir cambios: **Exportar** → guardar `tablero.js` en la carpeta `app-gastos` (sustituyendo el anterior) → commit + push.
+- Los demás hacen `git pull` (o doble clic en `actualizar.cmd`). Al abrir el tablero sale un aviso para cargar los cambios con un clic.
 
 ### Paso 4 · Repositorio Git ✅
 
@@ -116,6 +117,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v1.5 | «Recordar mis datos en este navegador» (opcional, desactivado por defecto) y botón para borrarlos | ✅ Hecho |
 | v1.6 | «¿Qué días gastas más?»: gasto medio por día de la semana y aviso si el fin de semana se dispara | ✅ Hecho |
 | v1.7 | Kanban con modo oscuro, tablero inicial al día y enlaces entre la app y el tablero | ✅ Hecho |
+| v1.8 | El Kanban se actualiza solo tras `git pull` y `actualizar.cmd` para actualizar con doble clic | ✅ Hecho |
 
 > ❌ **Error típico:** pedir a la IA "hazme la app completa con gráficos, login y todo". Saldría un código gigante que no sabríamos arreglar.
 > ✅ **Forma correcta:** micro-fases de 30 min, y un commit al terminar cada una.

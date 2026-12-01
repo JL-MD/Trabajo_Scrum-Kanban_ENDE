@@ -5,8 +5,8 @@
 
 ## Antes de empezar (2 min antes)
 
-- [ ] `git pull` en el ordenador de la demo.
-- [ ] Abrir `app-gastos/index.html` y `app-gastos/kanban.html`. En el Kanban, **Importar** con `tablero.json`.
+- [ ] Doble clic en `actualizar.cmd` (hace `git pull` y abre la app y el tablero).
+- [ ] Si en el Kanban sale el aviso «Hay cambios nuevos del equipo», pulsar **Cargar el tablero del equipo**.
 - [ ] Modo claro si el proyector se ve mal en oscuro.
 
 ## Reparto (≈ 4 min por persona)
@@ -46,7 +46,7 @@ Ideas para la columna POR HACER:
 | Instalar la web como app en el móvil (PWA, necesita GitHub Pages) | Media |
 | Metas de ahorro con fecha ("100 € para el viaje de junio") | Media |
 
-Se apuntan en `kanban.html` con su responsable, se pulsa **Exportar** y se sube `tablero.json` con commit y push.
+Se apuntan en `kanban.html` con su responsable, se pulsa **Exportar**, se guarda `tablero.js` en la carpeta `app-gastos` (sustituyendo el anterior) y se hace commit y push.
 
 ---
 

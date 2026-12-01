@@ -1,4 +1,7 @@
-[
+// Estado del tablero Kanban del equipo.
+// Lo lee kanban.html automáticamente (no hace falta importar nada).
+// Para actualizarlo: en kanban.html pulsa "Exportar", guarda este archivo aquí (sustituyendo el anterior) y haz commit + push.
+window.TABLERO = [
   {
     "t": "Repartir roles (PO, SM, Devs)",
     "who": "Mihai Valentin",
@@ -145,5 +148,12 @@
     "col": "done",
     "v": "v1.7",
     "id": "c20"
+  },
+  {
+    "t": "Kanban que se actualiza solo tras git pull + actualizar.cmd",
+    "who": "Darío",
+    "col": "done",
+    "v": "v1.8",
+    "id": "c21"
   }
-]
+];

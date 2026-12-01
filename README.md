@@ -41,14 +41,15 @@ No hace falta instalar nada. El Excel **no se envía a ningún sitio**: todo se 
 |---|---|
 | [`app-gastos/index.html`](app-gastos/index.html) | La aplicación |
 | [`app-gastos/kanban.html`](app-gastos/kanban.html) | Tablero Kanban del equipo |
-| [`app-gastos/tablero.json`](app-gastos/tablero.json) | Estado del tablero (se carga con *Importar*) |
+| [`app-gastos/tablero.js`](app-gastos/tablero.js) | Estado del tablero (se carga solo tras `git pull`) |
+| [`actualizar.cmd`](actualizar.cmd) | Doble clic: `git pull` + abre la app y el tablero |
 | [`app-gastos/SCRUM.md`](app-gastos/SCRUM.md) | Roles, historias de usuario, micro-fases y forma de trabajar |
 | [`app-gastos/RECOPILATORIO.md`](app-gastos/RECOPILATORIO.md) | Resumen de todo lo hecho |
 | [`app-gastos/DEMO.md`](app-gastos/DEMO.md) | Guion para la demo del viernes |
 
 ## Forma de trabajar
 
-- Antes de cada clase: `git pull`.
+- Antes de cada clase: doble clic en **`actualizar.cmd`** (o `git pull`). El tablero avisa si hay cambios del equipo.
 - Cada tarea: Pide → Pega → Prueba.
 - Al pasarla a HECHO:
   ```

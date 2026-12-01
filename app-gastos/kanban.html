@@ -29,6 +29,9 @@
   button{cursor:pointer} button:hover{background:var(--hover)}
   button.primary{background:var(--doing);color:#fff;border-color:var(--doing)} button.primary:hover{opacity:.9}
   .spacer{flex:1}
+  .aviso{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--tagv);border:1px solid var(--doing);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+  .aviso[hidden]{display:none}
+  .aviso span{flex:1;min-width:220px}
   .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   @media (max-width:800px){.board{grid-template-columns:1fr}}
   .col{background:var(--colbg);border-radius:12px;padding:10px;min-height:300px;transition:.15s}
@@ -79,11 +82,13 @@
     <select id="nWho"></select>
     <button class="primary" id="add">Añadir</button>
     <span class="spacer"></span>
-    <button id="export" title="Descarga tablero.json para subirlo a Git">Exportar</button>
-    <button id="import" title="Carga un tablero.json de un compañero">Importar</button>
+    <button id="export" title="Descarga tablero.js para subirlo a Git">Exportar</button>
+    <button id="import" title="Carga un tablero.js (o .json) a mano">Importar</button>
     <button id="reset" title="Vuelve a las tareas iniciales">Reiniciar</button>
-    <input type="file" id="fileIn" accept=".json" hidden>
+    <input type="file" id="fileIn" accept=".js,.json" hidden>
   </div>
+
+  <div class="aviso" id="aviso" hidden></div>
 
   <div class="board">
     <div class="col" data-col="todo"><h2>POR HACER <span class="count"></span></h2><div class="wip">El PO ordena: lo de arriba es lo más prioritario</div><div class="list"></div></div>
@@ -93,165 +98,19 @@
 
   <div class="rules">
     Arrastra las tarjetas entre columnas (o dentro de POR HACER para cambiar la prioridad). Haz clic en el nombre para cambiar el responsable.<br>
-    El tablero se guarda en este navegador. Para compartirlo, <b>Exportar</b> → sube <code>tablero.json</code> a Git → los demás hacen <b>Importar</b>.
+    Para compartir tus cambios: <b>Exportar</b> → guarda <code>tablero.js</code> en la carpeta <code>app-gastos</code> (sustituyendo el anterior) → commit + push. Los demás solo tienen que hacer <code>git pull</code> y abrir el tablero: se actualiza solo.
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="tablero.js"></script>
 <script>
 const PERSONAS = ["Mihai Valentin","Darío","José Luis"];
 const SIN = "Sin asignar";
 const KEY = "kanban_app_gastos_v1";
-// Tablero inicial = estado del proyecto a 01/12/2026 (el mismo que tablero.json)
-const INICIAL = [
-  {
-    "t": "Repartir roles (PO, SM, Devs)",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "Paso 1",
-    "id": "c0"
-  },
-  {
-    "t": "Brainstorming: 5 historias de usuario",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "Paso 2",
-    "id": "c1"
-  },
-  {
-    "t": "Crear el tablero Kanban",
-    "who": "José Luis",
-    "col": "done",
-    "v": "Paso 3",
-    "id": "c2"
-  },
-  {
-    "t": "Subir Excel/CSV y listar movimientos",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v0.1",
-    "id": "c3"
-  },
-  {
-    "t": "Sumar gastos, ingresos y balance",
-    "who": "Darío",
-    "col": "done",
-    "v": "v0.2",
-    "id": "c4"
-  },
-  {
-    "t": "Clasificar gastos por categorías con barras",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v0.3",
-    "id": "c5"
-  },
-  {
-    "t": "Cambiar categoría a mano + localStorage + filtro por mes",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v0.4",
-    "id": "c6"
-  },
-  {
-    "t": "Mini gestor: consejos de ahorro y regla 50/30/20",
-    "who": "Darío",
-    "col": "done",
-    "v": "v0.5",
-    "id": "c7"
-  },
-  {
-    "t": "Instalar Git, crear repo en GitHub y primer push",
-    "who": "Darío",
-    "col": "done",
-    "v": "Paso 4",
-    "id": "c8"
-  },
-  {
-    "t": "Gráfico de quesito (donut) por categorías",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v0.6",
-    "id": "c9"
-  },
-  {
-    "t": "Gráfico de evolución mes a mes",
-    "who": "Darío",
-    "col": "done",
-    "v": "v0.7",
-    "id": "c10"
-  },
-  {
-    "t": "Añadir palabras clave propias a cada categoría",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v0.8",
-    "id": "c11"
-  },
-  {
-    "t": "Exportar el resumen a PDF / imprimir",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v0.9",
-    "id": "c12"
-  },
-  {
-    "t": "Modo oscuro y repaso de colores",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v1.0",
-    "id": "c13"
-  },
-  {
-    "t": "Botón de datos de ejemplo para probar y para la demo",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v1.1",
-    "id": "c14"
-  },
-  {
-    "t": "Presupuesto mensual por categoría con avisos",
-    "who": "Darío",
-    "col": "done",
-    "v": "v1.2",
-    "id": "c15"
-  },
-  {
-    "t": "Dónde más gastas, media diaria, previsión de fin de mes y ordenar tabla",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v1.3",
-    "id": "c16"
-  },
-  {
-    "t": "Subir varios archivos a la vez sin duplicados",
-    "who": "Darío",
-    "col": "done",
-    "v": "v1.4",
-    "id": "c17"
-  },
-  {
-    "t": "Recordar mis datos en el navegador (opcional)",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v1.5",
-    "id": "c18"
-  },
-  {
-    "t": "¿Qué días gastas más? (gasto por día de la semana)",
-    "who": "Mihai Valentin",
-    "col": "done",
-    "v": "v1.6",
-    "id": "c19"
-  },
-  {
-    "t": "Kanban: modo oscuro y tablero inicial al día",
-    "who": "José Luis",
-    "col": "done",
-    "v": "v1.7",
-    "id": "c20"
-  }
-];
+// El tablero del repositorio viene de tablero.js (window.TABLERO)
+const INICIAL = Array.isArray(window.TABLERO) ? window.TABLERO : [];
+const REPO_KEY = "kanban_repo_visto";   // último tablero.js que ya se ha visto en este navegador
 
 let tareas = cargar();
 const $ = s => document.querySelector(s);
@@ -259,7 +118,23 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 
 function cargar(){
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) return d; } catch {}
+  // Primera vez en este navegador: se usa el tablero del repositorio
+  localStorage.setItem(REPO_KEY, JSON.stringify(INICIAL));
   return structuredClone(INICIAL);
+}
+
+// Tras un git pull, si tablero.js ha cambiado, se avisa y se carga con un clic
+function comprobarRepo(){
+  const repo = JSON.stringify(INICIAL);
+  if (!INICIAL.length || repo === localStorage.getItem(REPO_KEY)) return;
+  if (repo === JSON.stringify(tareas)) { localStorage.setItem(REPO_KEY, repo); return; }
+  const av = $("#aviso");
+  av.innerHTML = `<span>📥 <b>Hay cambios nuevos del equipo en el tablero</b> (llegaron con <code>git pull</code>).</span>
+    <button class="primary" id="cargarRepo">Cargar el tablero del equipo</button>
+    <button id="ignorarRepo" title="Mantener el tablero de este navegador">Mantener el mío</button>`;
+  av.hidden = false;
+  $("#cargarRepo").onclick = () => { tareas = structuredClone(INICIAL); guardar(); localStorage.setItem(REPO_KEY, repo); av.hidden = true; pintar(); toast("Tablero del equipo cargado ✔"); };
+  $("#ignorarRepo").onclick = () => { localStorage.setItem(REPO_KEY, repo); av.hidden = true; };
 }
 function guardar(){ localStorage.setItem(KEY, JSON.stringify(tareas)); }
 
@@ -373,22 +248,31 @@ $("#add").onclick = anadir;
 $("#nTitulo").onkeydown = e => { if (e.key === "Enter") anadir(); };
 
 $("#export").onclick = () => {
-  const blob = new Blob([JSON.stringify(tareas, null, 2)], {type:"application/json"});
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tablero.json"; a.click();
+  const js = "// Estado del tablero Kanban del equipo.\n// Lo lee kanban.html automáticamente (no hace falta importar nada).\n" +
+    "// Para actualizarlo: en kanban.html pulsa \"Exportar\", guarda este archivo aquí (sustituyendo el anterior) y haz commit + push.\n" +
+    "window.TABLERO = " + JSON.stringify(tareas, null, 2) + ";\n";
+  const blob = new Blob([js], {type:"text/javascript"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tablero.js"; a.click();
   URL.revokeObjectURL(a.href);
+  localStorage.setItem(REPO_KEY, JSON.stringify(tareas));
+  toast("Guarda <b>tablero.js</b> en la carpeta <b>app-gastos</b> (sustituye el anterior) y haz <code>git commit</code> + <code>git push</code>.");
 };
 $("#import").onclick = () => $("#fileIn").click();
 $("#fileIn").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const d = JSON.parse(await f.text());
+    // Admite tablero.js (window.TABLERO = [...];) y el antiguo tablero.json
+    const txt = (await f.text()).replace(/^\s*(\/\/[^\n]*\n\s*)*/, "").replace(/^window\.TABLERO\s*=\s*/, "").replace(/;\s*$/, "");
+    const d = JSON.parse(txt);
     if (!Array.isArray(d)) throw new Error("formato no válido");
     tareas = d; guardar(); pintar(); toast("Tablero importado ✔");
   } catch (err) { toast("No se pudo importar: " + esc(err.message)); }
   e.target.value = "";
 };
 $("#reset").onclick = () => {
-  if (confirm("¿Volver al tablero inicial? Se perderán los cambios no exportados.")) { tareas = structuredClone(INICIAL); guardar(); pintar(); }
+  if (confirm("¿Volver al tablero que hay en el repositorio (tablero.js)? Se perderán los cambios no exportados.")) {
+    tareas = structuredClone(INICIAL); guardar(); localStorage.setItem(REPO_KEY, JSON.stringify(INICIAL)); $("#aviso").hidden = true; pintar();
+  }
 };
 
 // Modo oscuro (comparte la preferencia con la app)
@@ -400,6 +284,7 @@ $("#tema").onclick = () => {
 etiquetaTema();
 
 pintar();
+comprobarRepo();
 </script>
 </body>
 </html>
