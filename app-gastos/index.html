@@ -143,6 +143,7 @@
   .topRow .veces{color:var(--muted);font-size:12px;text-align:right}
   .topRow .amt{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
   @media (max-width:700px){.topRow{grid-template-columns:22px 1fr 90px}.topRow .bar,.topRow .veces{display:none}}
+  @media (max-width:600px){.row>div{flex-wrap:wrap;width:100%} #search{flex:1;min-width:0} .kpi .v{font-size:20px}}
   th.ord{cursor:pointer;user-select:none} th.ord:hover{color:var(--txt)}
   th.ord::after{content:attr(data-dir);margin-left:4px}
   /* v1.2 · Presupuestos */
