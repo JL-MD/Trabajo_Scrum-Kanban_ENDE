@@ -48,6 +48,9 @@
   .drop span{color:var(--muted);font-size:14px}
   .demoRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
   .demoRow #fuente b{color:var(--txt)}
+  .demoBtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  .recordar{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .recordar input{width:16px;height:16px;accent-color:var(--accent)}
   .badge{display:inline-block;background:var(--soft-yellow);color:var(--txt);border:1px solid var(--yellow);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;box-shadow:var(--shadow)}
   .card h2{font-size:16px;margin:0 0 14px}
@@ -178,7 +181,11 @@
   </div>
   <div class="demoRow noprint">
     <span id="fuente"></span>
-    <button id="btnDemo" title="Carga movimientos inventados para ver cómo funciona la app">✨ Probar con datos de ejemplo</button>
+    <span class="demoBtns">
+      <label class="recordar" title="Guarda los movimientos en este navegador para no tener que volver a subir el Excel. No se envían a ningún sitio."><input type="checkbox" id="recordar"> Recordar mis datos en este navegador</label>
+      <button id="olvidar" class="hidden" title="Borra los movimientos guardados en este navegador">🗑️ Borrar datos guardados</button>
+      <button id="btnDemo" title="Carga movimientos inventados para ver cómo funciona la app">✨ Probar con datos de ejemplo</button>
+    </span>
   </div>
   <div class="err" id="err"></div>
 
@@ -425,6 +432,7 @@ async function leerArchivos(files){
     const nombres = files.map(f => `<b>${esc(f.name)}</b>`).join(", ");
     $("fuente").innerHTML = (files.length > 1 ? `${files.length} archivos: ` : "Archivo: ") + nombres +
       (r.repes ? ` · ${r.repes} movimiento${r.repes>1?"s":""} repetido${r.repes>1?"s":""} entre archivos (no se cuenta${r.repes>1?"n":""} dos veces)` : "");
+    guardarDatos();
   } catch (e) {
     console.error(e);
     $("err").textContent = "No he podido leer el archivo: " + e.message;
@@ -534,6 +542,7 @@ function construirMovs(){
   fm.onchange = pintar;
   if (!movs.length) $("err").textContent = "No he podido leer importes. Revisa qué columna es el Importe.";
   pintar();
+  guardarDatos();
 }
 
 // ---------- Pintado ----------
@@ -975,8 +984,50 @@ $("btnDemo").onclick = () => {
   $("err").textContent = "";
   prepararTabla(generarEjemplo());
   $("fuente").innerHTML = `Mostrando <b>datos de ejemplo</b> <span class="badge">inventados</span>`;
+  guardarDatos();
   $("results").scrollIntoView({behavior:"smooth"});
 };
+
+// ---------- v1.5 · Recordar mis datos en este navegador (opcional, desactivado por defecto) ----------
+const DATOS_KEY = "gastos_datos_guardados", RECORDAR_KEY = "gastos_recordar";
+const MAP_IDS = ["mFecha","mConcepto","mImporte","mCargo","mAbono"];
+function guardarDatos(){
+  if (!$("recordar").checked || !filas.length) return;
+  try {
+    const datos = {cabecera, filas, map: MAP_IDS.map(id => +$(id).value), fuente: $("fuente").innerHTML.replace(/ · <i>guardado.*<\/i>$/, ""), cuando: Date.now()};
+    // Las fechas de Excel se guardan como {$d: milisegundos} para recuperarlas como fechas
+    localStorage.setItem(DATOS_KEY, JSON.stringify(datos, function(k, v){ return this[k] instanceof Date ? {$d: +this[k]} : v; }));
+    $("olvidar").classList.remove("hidden");
+  } catch (e) {
+    $("err").textContent = "No caben tantos movimientos en el navegador; no se han podido guardar.";
+  }
+}
+function olvidarDatos(){
+  localStorage.removeItem(DATOS_KEY);
+  $("olvidar").classList.add("hidden");
+}
+$("recordar").onchange = () => {
+  if ($("recordar").checked) { localStorage.setItem(RECORDAR_KEY, "1"); guardarDatos(); }
+  else { localStorage.removeItem(RECORDAR_KEY); olvidarDatos(); }
+};
+$("olvidar").onclick = () => {
+  if (!confirm("¿Borrar los movimientos guardados en este navegador? Tus reglas y presupuestos no se borran.")) return;
+  olvidarDatos(); $("recordar").checked = false; localStorage.removeItem(RECORDAR_KEY);
+};
+function restaurarDatos(){
+  $("recordar").checked = localStorage.getItem(RECORDAR_KEY) === "1";
+  const txt = localStorage.getItem(DATOS_KEY);
+  if (!$("recordar").checked || !txt) return;
+  try {
+    const d = JSON.parse(txt, (k, v) => v && typeof v === "object" && "$d" in v ? new Date(v.$d) : v);
+    cabecera = d.cabecera; filas = d.filas;
+    MAP_IDS.forEach((id, i) => rellenarSelect(id, d.map[i], i >= 2));
+    $("results").classList.remove("hidden");
+    $("fuente").innerHTML = d.fuente + ` · <i>guardado el ${new Date(d.cuando).toLocaleDateString("es-ES")}</i>`;
+    $("olvidar").classList.remove("hidden");
+    construirMovs();
+  } catch (e) { console.error(e); olvidarDatos(); }
+}
 
 // ---------- v0.9 · Imprimir / PDF y descargar Excel ----------
 const periodoTxt = () => $("fMes").value ? nombreMes($("fMes").value) : "todos los meses";
@@ -1059,6 +1110,9 @@ pintarReglas();
 
 $("search").oninput = pintar;
 $("showAll").onclick = () => { filtroCat = null; filtroCom = null; $("search").value = ""; $("tipo").value = "gastos"; pintar(); };
+
+// Al abrir la página, recuperar los datos guardados (si activaste «Recordar»)
+restaurarDatos();
 </script>
 </body>
 </html>
