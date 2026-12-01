@@ -149,6 +149,14 @@
   @media (max-width:600px){.row>div{flex-wrap:wrap;width:100%} #search{flex:1;min-width:0} .kpi .v{font-size:20px}}
   th.ord{cursor:pointer;user-select:none} th.ord:hover{color:var(--txt)}
   th.ord::after{content:attr(data-dir);margin-left:4px}
+  /* v1.6 · Días de la semana */
+  .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:170px;padding-top:6px}
+  .semana .dia{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px}
+  .semana .col{width:100%;max-width:54px;background:var(--c-nec);border-radius:6px 6px 2px 2px;min-height:2px}
+  .semana .dia.max .col{background:var(--c-des)}
+  .semana .v{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .semana .d{font-weight:600}
+  @media (max-width:600px){.semana .v{font-size:10px}}
   /* v1.2 · Presupuestos */
   .sub3{font-size:13px;margin:18px 0 8px} .sub3 span{font-weight:400;color:var(--muted)}
   .presu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
@@ -241,6 +249,12 @@
       <h2>🏪 Dónde más gastas</h2>
       <div id="top"></div>
       <div class="note">Agrupado por comercio. Haz clic en uno para ver todas sus compras.</div>
+    </div>
+
+    <div class="card">
+      <h2>📆 ¿Qué días gastas más?</h2>
+      <div class="semana" id="semana"></div>
+      <div class="note" id="semanaTxt"></div>
     </div>
 
     <div class="card">
@@ -566,6 +580,7 @@ function pintar(){
   const dias = diasPeriodo(ms);
   $("kDia").textContent = dias ? fmtEur(totalG / dias) : "–";
   pintarTop(gastos);
+  pintarSemana(gastos);
 
   const porCat = {};
   for (const m of gastos) porCat[m.cat] = (porCat[m.cat] || 0) - m.importe;
@@ -736,6 +751,11 @@ function pintarGestor(ms, gastos, totalI, totalG, porCat){
       add("info","📅",`A este ritmo acabarás el mes gastando unos ${fmtEur(prev)}`,`Llevas ${fmtEur(totalG)} en ${h.getDate()} días (${fmtEur(totalG / h.getDate())} al día).`);
   }
 
+  // 2c. Fin de semana (v1.6): 2 de 7 días son el 29 %; si pasa del 45 % es que se dispara
+  const sem = gastoSemana(gastos);
+  if (sem && sem.total > 100 && sem.findePct > 0.45)
+    add("aviso","🎉",`El fin de semana se te va el ${(sem.findePct*100).toFixed(0)}% del gasto del día a día`,`Solo son 2 de los 7 días. Planificar algún plan más barato el sábado o el domingo se notaría (${fmtEur(pm(sem.tot[5]+sem.tot[6]))} al mes).`);
+
   // 2b. Presupuestos por categoría (v1.2)
   const pasados = [], cerca = [];
   for (const [c, lim1] of Object.entries(presu)) {
@@ -902,6 +922,34 @@ document.querySelectorAll("th.ord").forEach(th => th.onclick = () => {
   document.querySelectorAll("th.ord").forEach(t => t.dataset.dir = t === th ? (ordenT.dir > 0 ? "▲" : "▼") : "");
   pintar();
 });
+
+// ---------- v1.6 · ¿Qué días gastas más? (solo gasto del día a día, sin recibos ni transferencias) ----------
+const FIJOS = ["Hogar y facturas","Comisiones e impuestos","Bizum y transferencias","Efectivo","Educación"];
+const DIAS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+function gastoSemana(gastos){
+  const g = gastos.filter(m => m.fecha && !FIJOS.includes(m.cat));
+  const tot = Array(7).fill(0), veces = Array(7).fill(0);
+  if (!g.length) return null;
+  g.forEach(m => tot[(m.fecha.getDay() + 6) % 7] -= m.importe);        // 0 = lunes
+  // Cuántos lunes, martes… hay en el periodo, para sacar la media por día
+  const fs = g.map(m => +m.fecha), d0 = new Date(Math.min(...fs)), d1 = new Date(Math.max(...fs));
+  for (let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) veces[(d.getDay() + 6) % 7]++;
+  const media = tot.map((t, i) => t / Math.max(1, veces[i]));
+  const total = tot.reduce((a,b) => a+b, 0);
+  return {tot, media, total, findePct: total ? (tot[5] + tot[6]) / total : 0};
+}
+function pintarSemana(gastos){
+  const s = gastoSemana(gastos);
+  if (!s) { $("semana").innerHTML = ""; $("semanaTxt").textContent = "No hay gastos del día a día en este periodo."; return; }
+  const max = Math.max(...s.media) || 1, iMax = s.media.indexOf(max);
+  $("semana").innerHTML = s.media.map((v, i) => `
+    <div class="dia ${i===iMax?"max":""}" title="${DIAS[i]}: ${fmtEur(v)} de media (${fmtEur(s.tot[i])} en total)">
+      <span class="v">${fmtEur(v).replace(/,\d\d/, "")}</span>
+      <div class="col" style="height:${(v/max*120).toFixed(0)}px"></div>
+      <span class="d">${DIAS[i].slice(0,3)}</span>
+    </div>`).join("");
+  $("semanaTxt").innerHTML = `Gasto medio de cada día (sin recibos, transferencias ni efectivo). El día que más gastas es el <b>${DIAS[iMax].toLowerCase()}</b> (${fmtEur(max)} de media). El fin de semana se lleva el <b>${(s.findePct*100).toFixed(0)}%</b> de tu gasto del día a día.`;
+}
 
 // ---------- v1.3 · Días del periodo, top comercios ----------
 const hoyCorto = () => { const h = new Date(); return new Date(h.getFullYear(), h.getMonth(), h.getDate()); };

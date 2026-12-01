@@ -114,6 +114,7 @@ Se enseña la web real funcionando (sin PowerPoint) y el PO (**Mihai Valentin**)
 | v1.3 | «Dónde más gastas» (top comercios), gasto medio al día, previsión de fin de mes y ordenar la tabla | ✅ Hecho |
 | v1.4 | Subir varios archivos a la vez (varios meses o cuentas) sin contar dos veces los repetidos | ✅ Hecho |
 | v1.5 | «Recordar mis datos en este navegador» (opcional, desactivado por defecto) y botón para borrarlos | ✅ Hecho |
+| v1.6 | «¿Qué días gastas más?»: gasto medio por día de la semana y aviso si el fin de semana se dispara | ✅ Hecho |
 
 > ❌ **Error típico:** pedir a la IA "hazme la app completa con gráficos, login y todo". Saldría un código gigante que no sabríamos arreglar.
 > ✅ **Forma correcta:** micro-fases de 30 min, y un commit al terminar cada una.

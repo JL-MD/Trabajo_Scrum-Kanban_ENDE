@@ -131,5 +131,12 @@
     "col": "done",
     "v": "v1.5",
     "id": "c18"
+  },
+  {
+    "t": "¿Qué días gastas más? (gasto por día de la semana)",
+    "who": "Mihai Valentin",
+    "col": "done",
+    "v": "v1.6",
+    "id": "c19"
   }
 ]
