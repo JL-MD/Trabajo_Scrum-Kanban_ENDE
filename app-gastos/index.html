@@ -101,6 +101,12 @@
   .donut .centro b{font-size:19px;font-variant-numeric:tabular-nums}
   .donut .centro span{font-size:12px;color:var(--muted);line-height:1.3}
   @media (max-width:700px){.catwrap{grid-template-columns:1fr}}
+  /* v0.7 · Evolución mes a mes */
+  .evo svg{width:100%;height:auto;display:block}
+  .evo .grupo{cursor:pointer}
+  .evo .grupo:hover .fondo{fill:var(--hover)}
+  .evo .grupo.sel .fondo{fill:var(--soft-blue)}
+  .evo text{font-size:11px;fill:var(--muted);font-family:inherit}
 </style>
 </head>
 <body>
@@ -157,6 +163,13 @@
         <div id="cats"></div>
       </div>
       <div class="note">Haz clic en una categoría (o en su trozo del quesito) para ver sus movimientos.</div>
+    </div>
+
+    <div class="card">
+      <h2>📈 Evolución mes a mes</h2>
+      <div class="evo" id="evo"></div>
+      <div class="legend" id="evoLegend"></div>
+      <div class="note">Haz clic en un mes para ver solo ese mes. Vuelve a hacer clic para ver todos.</div>
     </div>
 
     <div class="card">
@@ -405,6 +418,7 @@ function pintar(){
       <div class="pct">${(v/totalG*100).toFixed(0)}%</div>
     </div>`).join("") || `<div class="note">No hay gastos en este periodo.</div>`;
   pintarDonut(orden, totalG);
+  pintarEvolucion();
   document.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => {
     filtroCat = filtroCat === el.dataset.cat ? null : el.dataset.cat; pintar();
   });
@@ -435,6 +449,69 @@ function pintarDonut(orden, totalG){
       ? `<b>${fmtEur(sel[1])}</b><span>${esc(sel[0])} · ${(sel[1]/totalG*100).toFixed(0)}%</span>`
       : `<b>${fmtEur(totalG)}</b><span>gastados en ${orden.length} categoría${orden.length>1?"s":""}</span>`}</div>`;
 }
+
+// ---------- v0.7 · Evolución mes a mes (barras de gastos e ingresos + línea de balance) ----------
+const nombreMes = (k, corto) => { const [y,m] = k.split("-"); return corto ? MESES[m-1].slice(0,3) + " " + y.slice(2) : MESES[m-1] + " " + y; };
+const eurCorto = v => Math.abs(v) >= 1000 ? (v/1000).toLocaleString("es-ES",{maximumFractionDigits:1}) + "k" : Math.round(v) + "";
+
+function pintarEvolucion(){
+  const porMes = {};
+  for (const m of movsContables()) {
+    const k = claveMes(m.fecha); if (!k) continue;
+    porMes[k] ??= {g:0, i:0};
+    if (m.importe < 0) porMes[k].g -= m.importe; else porMes[k].i += m.importe;
+  }
+  const meses = Object.keys(porMes).sort();
+  if (meses.length < 2) {
+    $("evo").innerHTML = `<div class="note">Con un solo mes de datos no hay evolución que mostrar. Sube un Excel con varios meses (o varios archivos a la vez).</div>`;
+    $("evoLegend").innerHTML = ""; return;
+  }
+  const W = 720, H = 250, L = 46, B = 26, T = 12;
+  const maxV = Math.max(1, ...meses.map(k => Math.max(porMes[k].g, porMes[k].i)));
+  const minBal = Math.min(0, ...meses.map(k => porMes[k].i - porMes[k].g));
+  // Paso "bonito" para el eje (1, 2 o 5 × potencia de 10)
+  const bruto = (maxV - minBal) / 4, pot = 10 ** Math.floor(Math.log10(bruto)), f = bruto / pot;
+  const paso = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * pot;
+  const top = Math.ceil(maxV / paso) * paso, bot = Math.floor(minBal / paso) * paso;
+  const y = v => T + (top - v) / (top - bot) * (H - T - B);
+  const gw = (W - L) / meses.length, bw = Math.min(26, gw * 0.32);
+  let svg = "";
+  // Rejilla
+  for (let v = bot; v <= top + paso / 2; v += paso) {
+    const yy = y(v);
+    svg += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${eurCorto(v)}</text>`;
+  }
+  svg += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width=".6"/>`;
+  const mesSel = $("fMes").value, puntos = [];
+  meses.forEach((k, i) => {
+    const x0 = L + i * gw, cx = x0 + gw / 2, d = porMes[k], bal = d.i - d.g;
+    puntos.push(`${cx},${y(bal)}`);
+    svg += `<g class="grupo ${mesSel===k?"sel":""}" data-mes="${k}">
+      <title>${nombreMes(k)}\nIngresos: ${fmtEur(d.i)}\nGastos: ${fmtEur(d.g)}\nBalance: ${fmtEur(bal)}</title>
+      <rect class="fondo" x="${x0+2}" y="${T}" width="${gw-4}" height="${H-T-B}" rx="6" fill="transparent"/>
+      <rect x="${cx-bw-1}" y="${y(d.i)}" width="${bw}" height="${Math.max(0,y(0)-y(d.i))}" rx="3" fill="var(--c-aho)"/>
+      <rect x="${cx+1}" y="${y(d.g)}" width="${bw}" height="${Math.max(0,y(0)-y(d.g))}" rx="3" fill="var(--red)"/>
+      <text x="${cx}" y="${H-8}" text-anchor="middle">${nombreMes(k, true)}</text></g>`;
+  });
+  svg += `<polyline points="${puntos.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" pointer-events="none"/>`;
+  svg += puntos.map(p => { const [px,py] = p.split(","); return `<circle cx="${px}" cy="${py}" r="4" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5" pointer-events="none"/>`; }).join("");
+  $("evo").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución mensual de gastos e ingresos">${svg}</svg>`;
+
+  const mediaG = meses.reduce((a,k) => a + porMes[k].g, 0) / meses.length;
+  const peor = meses.reduce((a,k) => porMes[k].g > porMes[a].g ? k : a);
+  $("evoLegend").innerHTML = `
+    <span><span class="dot" style="background:var(--c-aho)"></span>Ingresos</span>
+    <span><span class="dot" style="background:var(--red)"></span>Gastos</span>
+    <span><span class="dot" style="background:var(--accent)"></span>Balance</span>
+    <span>· Gasto medio: <b>${fmtEur(mediaG)}</b>/mes</span>
+    <span>· Mes con más gasto: <b>${nombreMes(peor)}</b> (${fmtEur(porMes[peor].g)})</span>`;
+  document.querySelectorAll(".evo .grupo").forEach(g => g.onclick = () => {
+    $("fMes").value = $("fMes").value === g.dataset.mes ? "" : g.dataset.mes; pintar();
+  });
+}
+
+// Movimientos que cuentan para los cálculos (en la v0.8 se excluyen los marcados "No contar")
+function movsContables(){ return movs; }
 
 // ---------- Mini gestor ----------
 const NECESIDADES = ["Supermercado","Hogar y facturas","Transporte","Salud y cuidado","Educación","Comisiones e impuestos"];
