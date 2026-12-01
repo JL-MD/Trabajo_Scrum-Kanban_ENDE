@@ -46,6 +46,8 @@ No hace falta instalar nada. El Excel **no se envía a ningún sitio**: todo se 
 | [`app-gastos/SCRUM.md`](app-gastos/SCRUM.md) | Roles, historias de usuario, micro-fases y forma de trabajar |
 | [`app-gastos/RECOPILATORIO.md`](app-gastos/RECOPILATORIO.md) | Resumen de todo lo hecho |
 | [`app-gastos/DEMO.md`](app-gastos/DEMO.md) | Guion para la demo del viernes |
+| [`app-gastos/DIARIO.md`](app-gastos/DIARIO.md) | Diario de trabajo por sesiones: qué hicimos, qué nos frenó y qué mejoramos |
+| [`app-gastos/EXPOSICION.md`](app-gastos/EXPOSICION.md) | Guion de la exposición (8–10 min) con reparto, tiempos y vocabulario |
 
 ## Forma de trabajar
 

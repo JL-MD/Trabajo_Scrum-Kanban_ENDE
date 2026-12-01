@@ -122,6 +122,8 @@ Cada versión es una micro-fase con su propio commit. La columna "Responsable" e
 | `app-gastos/SCRUM.md` | Roles, historias, micro-fases y bucle de trabajo |
 | `app-gastos/RECOPILATORIO.md` | Este documento |
 | `app-gastos/DEMO.md` | Guion de la demo del viernes y plantilla de la Daily |
+| `app-gastos/DIARIO.md` | Diario de trabajo por sesiones (entregable de la evaluación RA1) |
+| `app-gastos/EXPOSICION.md` | Guion de la exposición con reparto, tiempos, vocabulario y posibles preguntas |
 | `.gitignore` | Evita subir los Excel del banco, `.idea/` y archivos de configuración |
 | `README.md` | Portada del repositorio: qué es, cómo se abre y cómo verla online |
 
