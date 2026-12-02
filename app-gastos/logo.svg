@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Logo: gato naranja financiero">
+  <title>Gato naranja financiero · App de Gastos</title>
+  <!-- Fondo: insignia azul marino con gráfico de subida -->
+  <circle cx="128" cy="128" r="124" fill="#14213D"/>
+  <circle cx="128" cy="128" r="116" fill="none" stroke="#F4C542" stroke-width="3" opacity=".55"/>
+  <polyline points="34,92 70,74 96,84 140,40 176,52 222,22" fill="none" stroke="#3DDC97" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <polygon points="222,22 200,24 214,42" fill="#3DDC97" opacity=".9"/>
+
+  <!-- Orejas -->
+  <path d="M64 120 L70 48 L118 88 Z" fill="#F28C28" stroke="#C25E0E" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M192 120 L186 48 L138 88 Z" fill="#F28C28" stroke="#C25E0E" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M76 104 L79 66 L104 88 Z" fill="#FFC08A"/>
+  <path d="M180 104 L177 66 L152 88 Z" fill="#FFC08A"/>
+
+  <!-- Cabeza -->
+  <ellipse cx="128" cy="142" rx="74" ry="62" fill="#F28C28" stroke="#C25E0E" stroke-width="4"/>
+  <!-- Rayas de la frente -->
+  <path d="M128 82 L128 104" stroke="#C25E0E" stroke-width="6" stroke-linecap="round"/>
+  <path d="M110 86 L114 102" stroke="#C25E0E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M146 86 L142 102" stroke="#C25E0E" stroke-width="5" stroke-linecap="round"/>
+  <!-- Hocico claro -->
+  <ellipse cx="128" cy="168" rx="34" ry="24" fill="#FFE2C2"/>
+
+  <!-- Ojos -->
+  <ellipse cx="100" cy="134" rx="9" ry="11" fill="#14213D"/>
+  <ellipse cx="156" cy="134" rx="9" ry="11" fill="#14213D"/>
+  <circle cx="103" cy="130" r="3" fill="#fff"/>
+  <circle cx="159" cy="130" r="3" fill="#fff"/>
+  <!-- Monóculo dorado con cadena -->
+  <circle cx="156" cy="134" r="19" fill="#ffffff" fill-opacity=".18" stroke="#F4C542" stroke-width="5"/>
+  <path d="M174 142 Q188 166 178 190" fill="none" stroke="#F4C542" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+
+  <!-- Nariz y boca -->
+  <path d="M120 156 L136 156 L128 165 Z" fill="#E8637A"/>
+  <path d="M128 165 Q128 175 118 176 M128 165 Q128 175 138 176" fill="none" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bigotes -->
+  <g stroke="#14213D" stroke-width="2.5" stroke-linecap="round">
+    <path d="M94 164 L52 156"/><path d="M94 171 L50 174"/>
+    <path d="M162 164 L204 156"/><path d="M162 171 L206 174"/>
+  </g>
+
+  <!-- Pajarita -->
+  <path d="M128 208 L100 194 L100 222 Z" fill="#14213D" stroke="#F4C542" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M128 208 L156 194 L156 222 Z" fill="#14213D" stroke="#F4C542" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="128" cy="208" r="7" fill="#F4C542"/>
+
+  <!-- Moneda de euro -->
+  <circle cx="200" cy="200" r="30" fill="#F4C542" stroke="#B8860B" stroke-width="4"/>
+  <circle cx="200" cy="200" r="22" fill="none" stroke="#B8860B" stroke-width="2" opacity=".6"/>
+  <text x="200" y="212" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#8A5A00">€</text>
+</svg>

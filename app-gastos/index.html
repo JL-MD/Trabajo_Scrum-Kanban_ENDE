@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿En qué me gasto el dinero?</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <script>
   // Aplicar el tema guardado (o el del sistema) antes de pintar, para que no parpadee
   (function(){
@@ -43,6 +44,7 @@
   .lnk{color:var(--accent);text-decoration:none;font-size:14px;padding:6px 8px}
   .lnk:hover{text-decoration:underline}
   h1{font-size:24px;margin:0 0 4px}
+  h1 .logo{width:44px;height:44px;vertical-align:middle;margin-right:10px}
   p.sub{color:var(--muted);margin:0 0 20px}
   .drop{border:2px dashed var(--dropline);border-radius:14px;background:var(--card);padding:36px;text-align:center;cursor:pointer;transition:.15s}
   .drop:hover{border-color:var(--accent)}
@@ -180,7 +182,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>¿En qué me gasto el dinero?</h1>
+    <h1><img src="logo.svg" class="logo" alt="">¿En qué me gasto el dinero?</h1>
     <span class="topBtns noprint">
       <a href="kanban.html" class="lnk" title="Abrir el tablero del equipo">📋 Tablero Kanban</a>
       <button id="tema" title="Cambiar entre modo claro y oscuro">🌙 Modo oscuro</button>
