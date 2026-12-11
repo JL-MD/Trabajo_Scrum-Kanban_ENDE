@@ -3,6 +3,7 @@
 > Sigue la estructura de la **Guía de Evaluación (RA1)**: 1) visión general y fases, 2) diario de trabajo, 3) mejoras y aprendizaje.
 > Presentación: «App de Gastos · Presentación SCRUM». Las diapositivas de reserva están ocultas y no salen al presentar.
 > Entregable de apoyo: [`DIARIO.md`](DIARIO.md).
+> Chuleta con frases para arrancar cada diapositiva: [`MULETILLAS.md`](MULETILLAS.md).
 
 ## Reparto y tiempos (≈ 9 min)
 
