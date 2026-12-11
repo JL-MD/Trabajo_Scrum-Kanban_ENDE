@@ -188,17 +188,17 @@
       <button id="tema" title="Cambiar entre modo claro y oscuro">🌙 Modo oscuro</button>
     </span>
   </div>
-  <p class="sub">Sube el Excel (o CSV) de movimientos de tu banco. Todo se procesa en tu navegador: el archivo no se envía a ningún sitio.</p>
+  <p class="sub">Sube el CSV u hoja de cálculo de movimientos de tu banco. Todo se procesa en tu navegador: el archivo no se envía a ningún sitio.</p>
 
   <div class="drop" id="drop">
-    <strong>Arrastra aquí tu Excel o haz clic para elegirlo</strong>
+    <strong>Arrastra aquí tu CSV u hoja de cálculo o haz clic para elegirlo</strong>
     <span>.xlsx, .xls o .csv · puedes subir varios a la vez (varios meses o cuentas)</span>
     <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden>
   </div>
   <div class="demoRow noprint">
     <span id="fuente"></span>
     <span class="demoBtns">
-      <label class="recordar" title="Guarda los movimientos en este navegador para no tener que volver a subir el Excel. No se envían a ningún sitio."><input type="checkbox" id="recordar"> Recordar mis datos en este navegador</label>
+      <label class="recordar" title="Guarda los movimientos en este navegador para no tener que volver a subir el archivo. No se envían a ningún sitio."><input type="checkbox" id="recordar"> Recordar mis datos en este navegador</label>
       <button id="olvidar" class="hidden" title="Borra los movimientos guardados en este navegador">🗑️ Borrar datos guardados</button>
       <button id="btnDemo" title="Carga movimientos inventados para ver cómo funciona la app">✨ Probar con datos de ejemplo</button>
     </span>
@@ -656,7 +656,7 @@ function pintarEvolucion(){
   }
   const meses = Object.keys(porMes).sort();
   if (meses.length < 2) {
-    $("evo").innerHTML = `<div class="note">Con un solo mes de datos no hay evolución que mostrar. Sube un Excel con varios meses (o varios archivos a la vez).</div>`;
+    $("evo").innerHTML = `<div class="note">Con un solo mes de datos no hay evolución que mostrar. Sube un CSV u hoja de cálculo con varios meses (o varios archivos a la vez).</div>`;
     $("evoLegend").innerHTML = ""; return;
   }
   const W = 720, H = 250, L = 46, B = 26, T = 12;

@@ -1,6 +1,10 @@
 # Trabajo_Scrum-Kanban_ENDE
 
-**¿En qué me gasto el dinero?** es una web que lee el Excel de movimientos de tu banco y te dice en qué se te va el dinero, con gráficos y consejos de ahorro.
+**¿En qué me gasto el dinero?** es una web que lee el CSV u hoja de cálculo de movimientos de tu banco y te dice en qué se te va el dinero, con gráficos y consejos de ahorro.
+
+🌐 **Pruébala online:** https://jl-md.github.io/Trabajo_Scrum-Kanban_ENDE/app-gastos/
+
+📋 **Tablero Kanban:** https://jl-md.github.io/Trabajo_Scrum-Kanban_ENDE/app-gastos/kanban.html
 
 Proyecto de 1º DAM (Entornos de Desarrollo) hecho con **SCRUM + Kanban + IA + Git**.
 
@@ -18,9 +22,9 @@ Proyecto de 1º DAM (Entornos de Desarrollo) hecho con **SCRUM + Kanban + IA + G
    git clone https://github.com/JL-MD/Trabajo_Scrum-Kanban_ENDE.git
    ```
 2. Abre **`app-gastos/index.html`** con doble clic.
-3. Arrastra el Excel (o CSV) de tu banco, o pulsa **✨ Probar con datos de ejemplo**.
+3. Arrastra el CSV u hoja de cálculo de tu banco, o pulsa **✨ Probar con datos de ejemplo**.
 
-No hace falta instalar nada. El Excel **no se envía a ningún sitio**: todo se procesa en tu navegador.
+No hace falta instalar nada. El archivo **no se envía a ningún sitio**: todo se procesa en tu navegador.
 
 ## Qué hace
 
@@ -60,12 +64,8 @@ No hace falta instalar nada. El Excel **no se envía a ningún sitio**: todo se 
   git push
   ```
 
-## (Opcional) Verla online con GitHub Pages
+## Online con GitHub Pages
 
-Solo puede activarlo el dueño del repositorio (JL-MD):
+GitHub Pages está activado (Settings → Pages, rama `main`, carpeta `/ (root)`). Cada `git push` a `main` actualiza la web en uno o dos minutos.
 
-1. Entrar en **Settings → Pages**.
-2. En "Branch", elegir `main` y la carpeta `/ (root)`, y pulsar **Save**.
-3. A los pocos minutos, la app estará en `https://jl-md.github.io/Trabajo_Scrum-Kanban_ENDE/app-gastos/`.
-
-Aunque esté online, los Excel se siguen procesando solo en el navegador de cada uno.
+Aunque esté online, los archivos del banco se siguen procesando solo en el navegador de cada uno.
